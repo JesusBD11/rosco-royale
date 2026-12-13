@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07291e">
+<title>Rosco Royale · Noche de Casino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{
+  --felt:#0d4a36; --felt2:#06261b;
+  --gold:#e3b34c; --gold-l:#f8dc8c; --gold-d:#9c7320;
+  --ink:#f6f0df; --muted:#a9c3b6;
+  --panel:rgba(4,24,17,.74); --line:rgba(227,179,76,.32);
+  --ok:#1fa35b; --bad:#d23246; --pass:#e08a1a; --pend:#262b36;
+  --t0:#ff5470; --t1:#57b0ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:'Outfit',system-ui,-apple-system,sans-serif;color:var(--ink);min-height:100vh;
+  background:radial-gradient(ellipse 120% 90% at 50% 15%,#17704f 0%,var(--felt) 42%,var(--felt2) 100%) fixed;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%23fff' font-size='34' font-family='serif'%3E%3Ctext x='14' y='48'%3E%E2%99%A0%3C/text%3E%3Ctext x='94' y='48'%3E%E2%99%A5%3C/text%3E%3Ctext x='54' y='128'%3E%E2%99%A6%3C/text%3E%3Ctext x='134' y='128'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3C/svg%3E");
+}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
+#app{position:relative;z-index:1}
+.hidden{display:none!important}
+.t0{--team:var(--t0)} .t1{--team:var(--t1)}
+h1,h2,h3{margin:0}
+.titulo{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(1.8rem,3.2vw,2.8rem);
+  background:linear-gradient(180deg,#fff6d2,var(--gold) 60%,#a77b22);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kicker{text-transform:uppercase;letter-spacing:.3em;font-size:.78rem;font-weight:700;color:var(--gold-l);margin:0 0 .4rem}
+.hint{color:var(--muted);font-size:.9rem;line-height:1.45}
+.gold{color:var(--gold-l)}
+kbd{font:700 .7em Outfit;background:rgba(0,0,0,.25);border-radius:6px;padding:.15em .45em;margin-left:.2em;opacity:.85}
+
+/* ---------- Topbar ---------- */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.65rem 1.4rem;
+  background:linear-gradient(180deg,rgba(3,18,12,.96),rgba(3,18,12,.82));border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.logo{font-family:'Playfair Display',serif;font-weight:900;font-size:1.55rem;letter-spacing:.06em;line-height:1;white-space:nowrap;
+  background:linear-gradient(180deg,#fff3c4,var(--gold) 55%,#9c7320);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font:700 .6rem Outfit;letter-spacing:.42em;margin-top:.25rem;-webkit-text-fill-color:var(--muted)}
+.nav{display:flex;gap:.35rem;margin-left:auto;flex-wrap:wrap}
+.nav button{background:none;border:1px solid transparent;color:var(--muted);font:600 .95rem Outfit;padding:.55rem 1.05rem;border-radius:999px;cursor:pointer;transition:.15s}
+.nav button:hover:not(:disabled){color:var(--ink);border-color:var(--line)}
+.nav button.on,.nav button.on:hover{color:#231800!important;background:linear-gradient(180deg,var(--gold-l),var(--gold))}
+.nav button:disabled{opacity:.3;cursor:not-allowed}
+.badge{display:inline-grid;place-items:center;min-width:1.4em;height:1.4em;border-radius:999px;background:var(--bad);color:#fff;font-size:.72rem;margin-left:.3em;padding:0 .3em}
+
+/* ---------- Controles ---------- */
+.btn{--b1:var(--gold-l);--b2:var(--gold);--b3:var(--gold-d);--fg:#2b1d00;
+  display:inline-flex;align-items:center;justify-content:center;gap:.45em;font:700 1rem Outfit;color:var(--fg);
+  background:linear-gradient(180deg,var(--b1),var(--b2) 55%,var(--b3));border:0;border-radius:999px;padding:.75em 1.4em;cursor:pointer;
+  box-shadow:0 3px 0 rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .1s,filter .15s;white-space:nowrap}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+.btn:active:not(:disabled){transform:translateY(2px)}
+.btn:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.5)}
+.btn.ok{--b1:#62e39d;--b2:#1fa35b;--b3:#11713d;--fg:#fff}
+.btn.bad{--b1:#ff808e;--b2:#d23246;--b3:#8c1828;--fg:#fff}
+.btn.pass{--b1:#ffc970;--b2:#e08a1a;--b3:#99590a;--fg:#fff}
+.btn.ghost{background:rgba(0,0,0,.22);color:var(--gold-l);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.sm{font-size:.85rem;padding:.5em 1em}
+.btn.lg{font-size:1.2rem;padding:.85em 1.9em}
+.btn.ok kbd,.btn.bad kbd,.btn.pass kbd{color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:1.3rem;box-shadow:0 18px 45px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+input,textarea,select{width:100%;font:500 1rem Outfit;color:var(--ink);background:rgba(0,0,0,.32);border:1.5px solid rgba(227,179,76,.22);border-radius:12px;padding:.7em .9em;outline:none;transition:.15s}
+textarea{resize:vertical;min-height:84px;line-height:1.4}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(227,179,76,.18)}
+input::placeholder,textarea::placeholder{color:rgba(246,240,223,.38)}
+select option{background:#0b2f22}
+label.f{display:block;font-weight:700;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-l);margin:1.1rem 0 .45rem}
+.row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+.wrap{max-width:1180px;margin:0 auto;padding:1.6rem 1.4rem 3rem}
+.seg{display:inline-flex;background:rgba(0,0,0,.35);border-radius:999px;padding:4px;border:1px solid var(--line)}
+.seg button{border:0;background:none;color:var(--muted);font:700 .95rem Outfit;padding:.55em 1.2em;border-radius:999px;cursor:pointer}
+.seg button.on{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#2b1d00}
+.switch{display:inline-flex;align-items:center;gap:.6rem;cursor:pointer;font-weight:600;user-select:none;background:none;border:0;color:var(--ink);font-family:Outfit;font-size:1rem;padding:0}
+.switch i{width:46px;height:26px;border-radius:99px;background:rgba(255,255,255,.15);position:relative;transition:.2s;flex:none}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on i{background:var(--ok)} .switch.on i::after{left:23px}
+.aviso{background:rgba(224,138,26,.15);border:1px solid rgba(224,138,26,.5);color:#ffd9a3;border-radius:14px;padding:.8rem 1rem;margin:1rem 0;font-size:.92rem;line-height:1.45}
+.aviso code{background:rgba(0,0,0,.3);padding:.1em .35em;border-radius:5px}
+
+/* ---------- Fichas / Rosco ---------- */
+.rosco{position:relative;width:100%;aspect-ratio:1;container-type:inline-size;margin:0 auto}
+.rosco .ring{position:absolute;inset:2.5%;border-radius:50%;
+  background:radial-gradient(circle,#11603f 0 55%,#0a3b2a 78%);
+  box-shadow:inset 0 0 0 .6cqw var(--gold-d),inset 0 0 0 1.3cqw rgba(0,0,0,.25),inset 0 0 7cqw rgba(0,0,0,.65),0 2cqw 5cqw rgba(0,0,0,.5)}
+.chip{--c:var(--pend);position:absolute;width:9cqw;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle,var(--c) 0 49%,rgba(255,255,255,.92) 50% 53%,var(--c) 54% 63%,transparent 64%),
+             repeating-conic-gradient(from 8deg,var(--c) 0 30deg,#f3ecd8 30deg 45deg);
+  box-shadow:0 .5cqw 1cqw rgba(0,0,0,.55),inset 0 0 0 .25cqw rgba(0,0,0,.3);
+  font:800 3.9cqw/1 Outfit;color:#fff;text-shadow:0 .2cqw .4cqw rgba(0,0,0,.6);transition:transform .35s,--c .3s}
+.chip.acierto{--c:var(--ok)} .chip.fallo{--c:var(--bad)} .chip.pasada{--c:var(--pass)}
+.chip.actual{--c:#c9971f;z-index:2;transform:translate(-50%,-50%) scale(1.28);animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 .4cqw rgba(255,220,120,.45),0 0 3cqw rgba(255,210,90,.7)}50%{box-shadow:0 0 0 .9cqw rgba(255,220,120,.12),0 0 6cqw rgba(255,210,90,1)}}
+.chip.big{position:relative;transform:none;width:110px;font-size:50px;box-shadow:0 8px 20px rgba(0,0,0,.5);animation:none}
+.rosco .centro{position:absolute;inset:19%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.5cqw}
+.reloj{font:900 15cqw/1 'Playfair Display',serif;color:#fff;text-shadow:0 .5cqw 2cqw rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+.reloj.low{color:#ff7686;animation:latido 1s infinite}
+@keyframes latido{50%{transform:scale(1.07)}}
+.marcador{display:flex;gap:5cqw;font:800 5cqw Outfit}
+.okc{color:#6ff0a8} .badc{color:#ff8a97}
+.fin-tag{font:800 3.2cqw Outfit;letter-spacing:.25em;color:var(--gold-l);border:1px solid var(--line);border-radius:99px;padding:.6cqw 2.5cqw}
+.leyenda{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:.6rem}
+.leyenda span::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.35em;vertical-align:-.05em;background:var(--c)}
+
+/* ---------- Configuración ---------- */
+.cfg-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.1rem 0 1.4rem}
+.cfg-tabs button{font:700 1rem Outfit;padding:.75em 1.3em;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--muted);cursor:pointer}
+.cfg-tabs button.on{color:#231800;background:linear-gradient(180deg,var(--gold-l),var(--gold));border-color:transparent}
+.cfg-tabs .suit{color:var(--team)} .cfg-tabs button.on .suit{color:inherit}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}
+.team-card{position:relative;overflow:hidden;border-top:4px solid var(--team)}
+.team-card .suit-bg{position:absolute;right:-.1em;top:-.25em;font-size:9rem;color:var(--team);opacity:.12;line-height:1;pointer-events:none}
+.pills{display:flex;flex-wrap:wrap;gap:.45rem;min-height:2.2rem}
+.pill{display:inline-flex;align-items:center;gap:.25rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:.3rem .35rem .3rem .4rem;font-weight:600}
+.pill button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.1rem .3rem;border-radius:99px;line-height:1}
+.pill button.crown{filter:grayscale(1);opacity:.45}
+.pill.lead{background:rgba(227,179,76,.18);border-color:var(--gold)}
+.pill.lead button.crown{filter:none;opacity:1}
+.pill button:hover{background:rgba(255,255,255,.12);color:#fff}
+.add-row{display:flex;gap:.5rem;margin-top:.8rem}
+.add-row input{flex:1}
+.tiempo-box{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.t-big{font:900 3rem 'Playfair Display';min-width:4.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.presets{display:flex;gap:.4rem;flex-wrap:wrap}
+.presets button{font:700 .85rem Outfit;padding:.45em .8em;border-radius:99px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);cursor:pointer}
+.presets button.on{background:var(--gold);color:#231800}
+
+.rosco-ed{display:grid;grid-template-columns:330px 1fr;gap:1.3rem;align-items:start}
+.lgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:.45rem}
+.lchip{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.22);background:rgba(0,0,0,.25);color:var(--muted);font:800 1.1rem Outfit;cursor:pointer;display:grid;place-items:center;position:relative;transition:.15s;padding:0}
+.lchip.lleno{border:2px solid var(--gold);color:#fff;background:radial-gradient(circle,#1c5d45,#0f3b2b)}
+.lchip.inactiva{opacity:.3;text-decoration:line-through}
+.lchip.sel{outline:3px solid var(--gold-l);outline-offset:2px;transform:scale(1.08)}
+.lchip.conpista::after{content:"💡";position:absolute;font-size:.6rem;right:-3px;top:-3px}
+.progreso{height:8px;background:rgba(0,0,0,.35);border-radius:99px;overflow:hidden;margin:.9rem 0 .4rem}
+.progreso i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold-l));border-radius:99px}
+.ed-head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.ed-head .chip.big{width:72px;font-size:34px}
+.ed-head h2{font-family:'Playfair Display';font-size:1.7rem}
+.ed-head .switch{margin-left:auto}
+.warn{color:#ffc46b;font-size:.85rem;margin-top:.4rem;min-height:1.1em}
+.pista-box{margin-top:.9rem;padding:1rem;border-radius:16px;border:1.5px dashed var(--line);background:rgba(0,0,0,.18)}
+.img-prev{margin-top:.8rem;display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap}
+.img-prev img{max-width:220px;max-height:160px;border-radius:12px;border:2px solid var(--line);background:#fff}
+.ed-foot{display:flex;justify-content:space-between;margin-top:1.4rem;gap:.6rem;flex-wrap:wrap}
+.disabled-ed{opacity:.45;pointer-events:none}
+
+/* ---------- Sala ---------- */
+.sala-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:1.4rem}
+.qr-card{text-align:center;border-top:4px solid var(--team);position:relative;overflow:hidden}
+.qr-title{font:900 1.8rem 'Playfair Display';display:flex;align-items:center;justify-content:center;gap:.5rem}
+.qr-title .suit,.suit{color:var(--team)}
+.qr{background:#fff;border-radius:18px;padding:16px;width:min(290px,100%);aspect-ratio:1;margin:1rem auto .6rem;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(227,179,76,.5),0 14px 30px rgba(0,0,0,.45)}
+.qr svg{width:100%;height:auto;display:block}
+.qr .cargando{color:#333;font-weight:600}
+.enlace{display:block;font-size:.78rem;color:var(--muted);word-break:break-all;margin-bottom:.9rem}
+.conectados{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;min-height:2.3rem}
+.jug{display:inline-flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.08);border-radius:99px;padding:.35rem .5rem .35rem .8rem;font-weight:600;animation:entra .35s}
+.jug::before{content:"";width:8px;height:8px;border-radius:50%;background:#43e08a;box-shadow:0 0 8px #43e08a}
+.jug.lider{background:rgba(227,179,76,.2);box-shadow:inset 0 0 0 1px var(--gold)}
+.jug button{border:0;background:none;cursor:pointer;font-size:.95rem;filter:grayscale(1);opacity:.5;padding:0 .2rem}
+.jug.lider button{filter:none;opacity:1}
+@keyframes entra{from{transform:scale(.6);opacity:0}}
+.sala-pie{margin-top:1.4rem}
+.sala-pie .acciones{display:flex;justify-content:flex-end;gap:.8rem;margin-top:1.2rem;flex-wrap:wrap;align-items:center}
+.lider-info{font-size:.88rem;color:var(--muted);margin-top:.7rem}
+
+/* ---------- Mesa de juego ---------- */
+.mesa{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,1.08fr) minmax(0,1fr);gap:1.6rem;align-items:center;padding:1.2rem 1.6rem;min-height:calc(100vh - 66px)}
+.lado{transition:opacity .45s,transform .45s,filter .45s}
+.lado .rosco{max-width:min(100%,72vh)}
+.lado.inactivo{opacity:.42;transform:scale(.9);filter:saturate(.5)}
+.lado-head{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-bottom:.8rem}
+.lado-head h2{font:900 clamp(1.3rem,2.1vw,2rem) 'Playfair Display'}
+.lado-head .suit{font-size:1.8rem}
+.lado.activo .lado-head h2{color:#fff;text-shadow:0 0 18px var(--team)}
+.lado.activo .rosco .ring{box-shadow:inset 0 0 0 .6cqw var(--gold),inset 0 0 0 1.3cqw rgba(0,0,0,.25),inset 0 0 7cqw rgba(0,0,0,.65),0 0 0 .8cqw color-mix(in srgb,var(--team) 55%,transparent),0 0 8cqw color-mix(in srgb,var(--team) 45%,transparent)}
+.conn{font-size:.8rem;color:var(--muted);background:rgba(0,0,0,.3);border-radius:99px;padding:.2rem .6rem}
+.centro-col{display:flex;flex-direction:column;gap:1rem}
+.carta{background:linear-gradient(170deg,#fffbf1,#f1e5c8);color:#1d1a14;border-radius:22px;padding:1.6rem 1.7rem 1.5rem;position:relative;
+  box-shadow:0 0 0 2px #d8c08a,0 0 0 7px #fffbf1,0 0 0 8px rgba(156,115,32,.6),0 22px 50px rgba(0,0,0,.55);animation:reparte .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes reparte{from{transform:translateY(-20px) rotate(-3deg);opacity:0}}
+.carta::before,.carta::after{content:attr(data-l) "\A" attr(data-s);white-space:pre;position:absolute;font:800 1.15rem/1 Outfit;color:var(--team);text-align:center}
+.carta::before{top:.7rem;left:.85rem}
+.carta::after{bottom:.7rem;right:.85rem;transform:rotate(180deg)}
+.carta-head{display:flex;align-items:center;justify-content:center;gap:.8rem;margin-bottom:.9rem}
+.tipo{text-transform:uppercase;letter-spacing:.2em;font-weight:800;font-size:.85rem;color:#7a5a12}
+.letra-xl{font:900 3.4rem/1 'Playfair Display';color:#1d1a14;background:linear-gradient(180deg,#e9c46a,#a77b22);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pregunta{font:600 clamp(1.2rem,1.7vw,1.65rem)/1.35 Outfit;text-align:center;margin:0 0 .4rem}
+.pista{margin-top:1rem;background:#fff3cf;border:1.5px dashed #c99a2c;border-radius:14px;padding:.8rem 1rem;text-align:center;font-weight:600;animation:entra .35s}
+.pista img{display:block;margin:.6rem auto 0;max-width:100%;max-height:28vh;border-radius:10px}
+.sugs{padding:1rem 1.1rem}
+.sugs-h{display:flex;justify-content:space-between;gap:.5rem;font-weight:700;color:var(--gold-l);font-size:.9rem;margin-bottom:.6rem;flex-wrap:wrap}
+.sugs-h span{color:var(--muted);font-weight:600}
+.sugs-list{display:flex;flex-wrap:wrap;gap:.45rem;max-height:22vh;overflow:auto}
+.sug{background:rgba(255,255,255,.1);border-radius:12px;padding:.4rem .75rem;font-weight:600;animation:entra .3s;border:1px solid rgba(255,255,255,.08)}
+.sug b{color:var(--team);font-weight:700;margin-right:.35rem;font-size:.82em}
+.controles{display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center}
+.controles .btn{padding:.7em 1.1em;font-size:.95rem}
+.turno-card{text-align:center;padding:2.2rem 1.5rem;border-radius:24px;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--team) 30%,transparent),transparent 70%),var(--panel);border:1px solid var(--line);animation:entra .4s}
+.turno-card .suit-xl{font-size:4.5rem;line-height:1;color:var(--team);text-shadow:0 0 30px var(--team)}
+.turno-card h2{font:900 clamp(2rem,3.2vw,3rem) 'Playfair Display';margin:.2rem 0 .5rem}
+.turno-card .btn{margin-top:1.1rem}
+.atajos{font-size:.75rem;color:var(--muted);text-align:center}
+
+/* ---------- Overlays ---------- */
+.flash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;animation:fondo 1.6s forwards}
+.flash.acierto{--fc:rgba(31,163,91,.55)} .flash.fallo{--fc:rgba(210,50,70,.6)} .flash.paso{--fc:rgba(224,138,26,.5)}
+@keyframes fondo{0%{background:transparent}15%{background:radial-gradient(circle,var(--fc),rgba(0,0,0,.7))}80%{background:radial-gradient(circle,var(--fc),rgba(0,0,0,.7))}100%{background:transparent}}
+.flash-in{text-align:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.flash-in .chip.big{margin:0 auto 1rem;width:150px;font-size:70px}
+.flash-in h2{font:900 clamp(3rem,8vw,6rem)/1 'Playfair Display';color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.flash-in p{font-size:1.6rem;font-weight:700;margin:.6rem 0 0;color:#fff}
+.flash-in .era{font-size:2rem;color:#ffe6a6}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:1rem;backdrop-filter:blur(4px)}
+.modal{max-width:560px;width:100%;text-align:center;animation:pop .35s}
+.resp-grande{font:900 2.4rem 'Playfair Display';margin:.6rem 0 1rem;word-break:break-word}
+.modal .row{justify-content:center;margin-top:1.3rem}
+.toasts{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:.5rem;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
+.toast{background:rgba(3,18,12,.95);border:1px solid var(--line);padding:.7rem 1.1rem;border-radius:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:entra .3s;text-align:center}
+.toast.bad{border-color:var(--bad)}
+
+/* ---------- Final ---------- */
+.fin{text-align:center;padding:2rem 1.4rem 4rem;max-width:1200px;margin:0 auto;position:relative;z-index:1}
+.titulo-xl{font:900 clamp(2.2rem,5vw,4.2rem)/1.1 'Playfair Display';background:linear-gradient(180deg,#fff6d2,var(--gold) 60%,#a77b22);-webkit-background-clip:text;background-clip:text;color:transparent;margin:.3rem 0 1.6rem}
+.fin-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-bottom:1.6rem}
+.fin-eq{border-top:4px solid var(--team)}
+.fin-eq h2{font:900 1.8rem 'Playfair Display';margin-bottom:1rem}
+.fin-eq .rosco{max-width:420px}
+.fin-eq.win{box-shadow:0 0 0 3px var(--gold),0 0 60px rgba(227,179,76,.45)}
+.big-score{font:900 18cqw/1 'Playfair Display';color:#fff}
+.sub-score{font:700 4cqw Outfit;color:var(--muted)}
+.fin .row{justify-content:center}
+.lluvia{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.lluvia .chip{width:44px;font-size:0;top:-60px;transform:none;animation:cae linear forwards}
+@keyframes cae{to{transform:translateY(115vh) rotate(720deg)}}
+.sol{margin-top:1.6rem;text-align:left}
+.sol table{width:100%;border-collapse:collapse;font-size:.9rem}
+.sol th,.sol td{padding:.5rem .6rem;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+.sol th{color:var(--gold-l);text-transform:uppercase;font-size:.72rem;letter-spacing:.1em;text-align:left}
+.st{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c,var(--pend))}
+
+/* ---------- Móvil (jugador) ---------- */
+body.phone{background-attachment:scroll}
+.ph{max-width:520px;margin:0 auto;padding:0 1rem calc(2rem + env(safe-area-inset-bottom));min-height:100vh}
+.ph-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:.7rem;padding:.9rem .2rem;background:linear-gradient(180deg,var(--felt2) 70%,transparent)}
+.ph-top .suit{font-size:2rem;line-height:1;text-shadow:0 0 18px var(--team)}
+.ph-top b{display:block;font:900 1.3rem 'Playfair Display'}
+.ph-top small{color:var(--muted);font-weight:600}
+.dot{margin-left:auto;width:12px;height:12px;border-radius:50%;background:#e04a4a;box-shadow:0 0 10px #e04a4a;flex:none}
+.dot.on{background:#43e08a;box-shadow:0 0 10px #43e08a}
+.ph-sec{animation:entra .3s}
+.ph-center{text-align:center;padding:3rem 1rem}
+.spin-chip{width:84px;margin:0 auto 1.4rem;animation:gira 1.4s linear infinite}
+.spin-chip.chip{position:relative;transform:none;font-size:0}
+@keyframes gira{to{rotate:360deg}}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1rem 0}
+.names button{font:700 1.05rem Outfit;padding:1rem .6rem;border-radius:16px;border:1.5px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);cursor:pointer}
+.names button:active{background:var(--gold);color:#231800}
+.ph h2{font:900 1.7rem 'Playfair Display';margin:.5rem 0}
+.ph-card{background:linear-gradient(170deg,#fffbf1,#f1e5c8);color:#1d1a14;border-radius:20px;padding:1.2rem;margin:.4rem 0 1rem;box-shadow:0 0 0 2px #d8c08a,0 14px 30px rgba(0,0,0,.45)}
+.ph-card-h{display:flex;align-items:center;gap:.8rem}
+.ph-card-h .chip.big{width:64px;font-size:30px;flex:none}
+.ph-card-h .tipo{flex:1;line-height:1.3}
+.ph-timer{font:900 2rem 'Playfair Display';font-variant-numeric:tabular-nums}
+.ph-timer.low{color:var(--bad)}
+.ph-preg{font:600 1.2rem/1.4 Outfit;margin:.9rem 0 0}
+.ph-row{display:flex;gap:.5rem}
+.ph-row input{flex:1;font-size:1.05rem}
+.ph-row .btn{padding:.7em 1.1em}
+.ph-sugs-h{margin:1.2rem 0 .5rem;font-weight:700;color:var(--gold-l);font-size:.85rem;text-transform:uppercase;letter-spacing:.1em}
+#ph-sugs{display:flex;flex-direction:column;gap:.45rem}
+#ph-sugs .sug{text-align:left;font:600 1.05rem Outfit;color:var(--ink);cursor:default}
+#ph-sugs.elegibles .sug{cursor:pointer}
+#ph-sugs.elegibles .sug::after{content:"Elegir ›";float:right;color:var(--gold-l);font-size:.8rem;margin-top:.2rem}
+.ph-lider{margin-top:1.3rem;padding:1rem;border-radius:18px;background:rgba(227,179,76,.1);border:1.5px solid var(--gold)}
+.ph-lider-h{font-weight:800;color:var(--gold-l);margin-bottom:.7rem}
+.ph-lider #ph-enviar{width:100%;margin:.7rem 0}
+.ph-lider .ph-row .btn{flex:1}
+.ph-flash{position:fixed;inset:0;z-index:70;display:grid;place-items:center;text-align:center;padding:2rem;animation:pop .35s}
+.ph-flash.acierto{background:radial-gradient(circle,#27c46e,#0c5a32)}
+.ph-flash.fallo{background:radial-gradient(circle,#e8485c,#6d1220)}
+.ph-flash.paso{background:radial-gradient(circle,#f0a23a,#7a4507)}
+.ph-flash h2{font:900 3.2rem 'Playfair Display';color:#fff}
+.ph-flash p{font-size:1.25rem;font-weight:700;color:#fff}
+.ph-rosco{max-width:340px;margin:1.4rem auto 0}
+.lead-note{background:rgba(227,179,76,.15);border:1px solid var(--gold);border-radius:14px;padding:.7rem 1rem;font-weight:600}
+
+@media (max-width:1050px){
+  .mesa{grid-template-columns:1fr 1fr;gap:1rem}
+  .centro-col{grid-column:1/-1;order:-1}
+  .rosco-ed{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .grid2,.sala-grid,.fin-grid{grid-template-columns:1fr}
+  .topbar{padding:.6rem .8rem}
+  .mesa{padding:.8rem}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toasts" id="toasts"></div>
+<input type="file" id="file-img" accept="image/*" class="hidden">
+<input type="file" id="file-json" accept=".json,application/json" class="hidden">
+
+<script>
+/* =========================================================
+   ROSCO ROYALE · Noche de casino
+   Un solo archivo: pantalla del presentador + mando del móvil.
+   - Sin parámetros en la URL  → pantalla grande (presentador)
+   - ?sala=XXX&equipo=0|1      → móvil del jugador
+   La conexión entre pantallas usa PeerJS (WebRTC), sin servidor propio.
+   ========================================================= */
+const LETRAS = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
+const SUITS = ['♥', '♠'];
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s || '').toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD')
+  .replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'ñ').replace(/[^a-z0-9ñ]/g, '');
+const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const cuenta = (e, est) => e.letras.filter(l => e.estados[l] === est).length;
+
+function toast(msg, tipo = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + tipo; el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+let actx;
+function sonido(tipo) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const seqs = {
+      ok: [[660,.09],[880,.09],[1320,.2]], bad: [[240,.22],[170,.4]], pass: [[560,.1],[420,.18]],
+      tick: [[1100,.05]], start: [[523,.1],[659,.1],[784,.22]], win: [[523,.12],[659,.12],[784,.12],[1047,.4]]
+    };
+    let t = actx.currentTime;
+    for (const [f, d] of seqs[tipo] || []) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = tipo === 'bad' ? 'sawtooth' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(tipo === 'tick' ? .08 : .18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d); t += d * .9;
+    }
+  } catch (e) {}
+}
+
+function roscoHTML(letras, estados, pos, centro) {
+  const n = letras.length || 1;
+  return `<div class="rosco"><div class="ring"></div>${letras.map((l, i) => {
+    const a = (-90 + i * 360 / n) * Math.PI / 180;
+    const x = 50 + 43 * Math.cos(a), y = 50 + 43 * Math.sin(a);
+    return `<div class="chip ${estados[l] || 'pendiente'} ${i === pos ? 'actual' : ''}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%">${l}</div>`;
+  }).join('')}<div class="centro">${centro || ''}</div></div>`;
+}
+
+const params = new URLSearchParams(location.search);
+if (params.get('sala')) initJugador(params.get('sala'), params.get('equipo'));
+else initHost();
+
+/* =========================================================
+   PRESENTADOR
+   ========================================================= */
+function initHost() {
+const K_CFG = 'rr_config_v1', K_GAME = 'rr_partida_v1', K_SALA = 'rr_sala_v1';
+
+function letraVacia(l) { return { letra: l, activa: true, tipo: 'empieza', pregunta: '', respuesta: '', pista: { tiene: false, texto: '', imagen: '' } }; }
+function configDefault() {
+  return { tiempo: 180, empieza: 'azar', urlPublica: '',
+    equipos: [{ nombre: 'Corazones', integrantes: [], lider: '' }, { nombre: 'Picas', integrantes: [], lider: '' }],
+    roscos: [LETRAS.map(letraVacia), LETRAS.map(letraVacia)] };
+}
+function arreglaCfg(c) {
+  const d = configDefault();
+  c.tiempo = Math.min(900, Math.max(30, +c.tiempo || 180));
+  c.empieza = c.empieza ?? 'azar'; c.urlPublica = c.urlPublica || '';
+  c.equipos = [0, 1].map(i => Object.assign({}, d.equipos[i], (c.equipos || [])[i] || {}));
+  c.equipos.forEach(e => { if (!Array.isArray(e.integrantes)) e.integrantes = []; });
+  c.roscos = [0, 1].map(i => LETRAS.map(l => {
+    const q = ((c.roscos || [])[i] || []).find(x => x && x.letra === l);
+    const v = Object.assign(letraVacia(l), q || {});
+    v.pista = Object.assign({ tiene: false, texto: '', imagen: '' }, v.pista || {});
+    return v;
+  }));
+  return c;
+}
+function cargaCfg() { try { const c = JSON.parse(localStorage.getItem(K_CFG)); if (c) return arreglaCfg(c); } catch (e) {} return configDefault(); }
+let tGuardar;
+function guardaCfg() {
+  clearTimeout(tGuardar);
+  tGuardar = setTimeout(() => {
+    try { localStorage.setItem(K_CFG, JSON.stringify(cfg)); }
+    catch (e) { toast('⚠ No queda espacio para guardar. Usa fotos más pequeñas o enlaces (URL).', 'bad'); }
+  }, 250);
+}
+function guardaPartida() { try { game ? localStorage.setItem(K_GAME, JSON.stringify(game)) : localStorage.removeItem(K_GAME); } catch (e) {} }
+
+let cfg = cargaCfg();
+let game = null;
+try { game = JSON.parse(localStorage.getItem(K_GAME)); } catch (e) {}
+if (game) { game.corriendo = false; game.juzgando = null; }
+const ui = { vista: game ? (game.fase === 'fin' ? 'fin' : 'juego') : 'config', tab: 'equipos', sel: [0, 0], verSol: false };
+const jugadores = new Map(); // peerId -> {conn, equipo, nombre}
+let peer = null, salaId = null, peerListo = false, intentosId = 0, errorPeer = '';
+
+/* ---------- utilidades de partida ---------- */
+const preguntaDe = (eq, l) => { const e = game.equipos[eq]; l = l || e.letras[e.pos]; return cfg.roscos[eq].find(q => q.letra === l) || letraVacia(l); };
+const esLider = (eq, nombre) => { const L = cfg.equipos[eq].lider; return !L || norm(L) === norm(nombre); };
+const tienePista = q => q.pista && q.pista.tiene && (q.pista.texto || q.pista.imagen);
+const comprueba = (eq, texto) => { const t = norm(texto); return !!t && preguntaDe(eq).respuesta.split('/').some(r => norm(r) === t); };
+const lista = q => !!(q.activa && q.pregunta.trim() && q.respuesta.trim());
+
+/* ---------- render principal ---------- */
+function render() {
+  let cuerpo = '';
+  if (ui.vista === 'config') cuerpo = configHTML();
+  else if (ui.vista === 'sala') cuerpo = salaHTML();
+  else if (ui.vista === 'juego' && game) cuerpo = juegoHTML();
+  else if (ui.vista === 'fin' && game) cuerpo = finHTML();
+  else { ui.vista = 'config'; cuerpo = configHTML(); }
+  $('#app').innerHTML = topbarHTML() + `<main>${cuerpo}</main>`;
+  if (ui.vista === 'sala') { pintaQRs(); pintaJugadores(); }
+}
+function ir(v) {
+  if (v === 'juego' && game && game.fase === 'fin') v = 'fin';
+  ui.vista = v; render(); scrollTo(0, 0);
+}
+function topbarHTML() {
+  const on = v => ui.vista === v || (v === 'juego' && ui.vista === 'fin') ? 'on' : '';
+  return `<header class="topbar">
+    <div class="logo">♠ Rosco Royale ♥<small>NOCHE DE CASINO</small></div>
+    <nav class="nav">
+      <button data-go="config" class="${on('config')}">⚙️ Configurar</button>
+      <button data-go="sala" class="${on('sala')}">📱 Sala y QR<span class="badge ${jugadores.size ? '' : 'hidden'}" id="nav-n">${jugadores.size}</span></button>
+      <button data-go="juego" class="${on('juego')}" ${game ? '' : 'disabled'}>🎰 Partida</button>
+    </nav></header>`;
+}
+
+/* ---------- CONFIGURACIÓN ---------- */
+function configHTML() {
+  const tabs = [['equipos', '👥 Equipos y tiempo'], ['r0', `<span class="suit t0">♥</span> Rosco de ${esc(cfg.equipos[0].nombre)}`],
+    ['r1', `<span class="suit t1">♠</span> Rosco de ${esc(cfg.equipos[1].nombre)}`], ['archivo', '💾 Guardar / cargar']];
+  let c = '';
+  if (ui.tab === 'equipos') c = cfgEquiposHTML();
+  else if (ui.tab === 'r0' || ui.tab === 'r1') c = cfgRoscoHTML(+ui.tab[1]);
+  else c = cfgArchivoHTML();
+  return `<div class="wrap">
+    <h1 class="titulo">Prepara la mesa</h1>
+    <p class="hint">Todo se guarda solo en este navegador. Cuando esté listo, pasa a <b>Sala y QR</b> para que entren los jugadores.</p>
+    <div class="cfg-tabs">${tabs.map(([k, t]) => `<button data-act="tab" data-tab="${k}" class="${ui.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    ${c}
+  </div>`;
+}
+function cfgEquiposHTML() {
+  const presets = [90, 120, 150, 180, 240, 300];
+  return `<div class="grid2">${[0, 1].map(i => {
+    const e = cfg.equipos[i];
+    return `<div class="panel team-card t${i}"><div class="suit-bg">${SUITS[i]}</div>
+      <label class="f">Nombre del equipo ${SUITS[i]}</label>
+      <input data-k="eq-nombre" data-eq="${i}" value="${esc(e.nombre)}" maxlength="24">
+      <label class="f">Integrantes</label>
+      <div class="pills">${e.integrantes.length ? e.integrantes.map((m, j) => `<span class="pill ${e.lider === m ? 'lead' : ''}">
+          <button class="crown" data-act="lider" data-eq="${i}" data-j="${j}" title="Hacer líder">👑</button>${esc(m)}
+          <button data-act="quitar" data-eq="${i}" data-j="${j}" title="Quitar">✕</button></span>`).join('')
+        : '<span class="hint">Aún no hay nadie. Añade a los jugadores (opcional: también pueden escribir su nombre al entrar).</span>'}</div>
+      <form class="add-row" data-form="miembro" data-eq="${i}"><input placeholder="Nombre del jugador" maxlength="24" id="add${i}"><button class="btn sm">＋ Añadir</button></form>
+      <p class="hint" style="margin-top:.9rem">👑 Líder: <b class="gold">${esc(e.lider) || 'sin líder (cualquiera puede enviar)'}</b><br>Toca la corona de un jugador para hacerlo líder. El líder elige qué sugerencia se manda a comprobar.</p>
+    </div>`;
+  }).join('')}</div>
+  <div class="grid2" style="margin-top:1.3rem">
+    <div class="panel"><label class="f" style="margin-top:0">⏱ Tiempo de cada equipo</label>
+      <div class="tiempo-box"><button class="btn ghost sm" data-act="t-mas" data-d="-15">−15s</button><div class="t-big">${fmt(cfg.tiempo)}</div><button class="btn ghost sm" data-act="t-mas" data-d="15">+15s</button></div>
+      <div class="presets" style="margin-top:.8rem">${presets.map(p => `<button data-act="t-set" data-v="${p}" class="${cfg.tiempo === p ? 'on' : ''}">${fmt(p)}</button>`).join('')}</div>
+      <p class="hint">El reloj de un equipo solo corre mientras es su turno.</p>
+    </div>
+    <div class="panel"><label class="f" style="margin-top:0">🎲 ¿Quién empieza?</label>
+      <div class="seg">${[['azar', 'Al azar'], ['0', '♥ ' + esc(cfg.equipos[0].nombre)], ['1', '♠ ' + esc(cfg.equipos[1].nombre)]].map(([v, t]) =>
+        `<button data-act="empieza" data-v="${v}" class="${String(cfg.empieza) === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <p class="hint" style="margin-top:1rem"><b>Cómo se juega:</b> cada equipo tiene su rosco. Si aciertan, siguen; si fallan o pasan, el turno salta al otro equipo. Gana quien más acierte (si empatan, quien menos falle).</p>
+    </div>
+  </div>`;
+}
+function cfgRoscoHTML(eq) {
+  const R = cfg.roscos[eq], i = ui.sel[eq], q = R[i];
+  const listas = R.filter(lista).length, activas = R.filter(x => x.activa).length;
+  return `<div class="rosco-ed t${eq}">
+    <aside class="panel">
+      <div class="lgrid">${R.map((x, j) => `<button class="lchip ${lchipCls(x)} ${j === i ? 'sel' : ''}" data-act="letra" data-eq="${eq}" data-i="${j}" id="lc${eq}-${j}">${x.letra}</button>`).join('')}</div>
+      <div class="progreso"><i style="width:${activas ? listas / activas * 100 : 0}%"></i></div>
+      <p class="hint" id="prog${eq}"><b class="gold">${listas}</b> de ${activas} letras listas · solo se juegan las que tienen pregunta y respuesta.</p>
+      <div class="row" style="margin-top:.8rem"><button class="btn ghost sm" data-act="copiar" data-eq="${eq}">⇆ Copiar del otro rosco</button><button class="btn ghost sm" data-act="vaciar" data-eq="${eq}">🗑 Vaciar</button></div>
+    </aside>
+    <div class="panel">
+      <div class="ed-head"><div class="chip big">${q.letra}</div><div><p class="kicker" style="margin:0">Rosco ${SUITS[eq]} ${esc(cfg.equipos[eq].nombre)}</p><h2>Letra ${q.letra}</h2></div>
+        <button class="switch ${q.activa ? 'on' : ''}" data-act="activa" data-eq="${eq}"><i></i>${q.activa ? 'En el rosco' : 'Letra desactivada'}</button></div>
+      <div class="${q.activa ? '' : 'disabled-ed'}">
+        <label class="f">La respuesta…</label>
+        <div class="seg"><button data-act="tipo" data-eq="${eq}" data-v="empieza" class="${q.tipo === 'empieza' ? 'on' : ''}">Empieza por ${q.letra}</button><button data-act="tipo" data-eq="${eq}" data-v="contiene" class="${q.tipo === 'contiene' ? 'on' : ''}">Contiene la ${q.letra}</button></div>
+        <label class="f">Pregunta / definición</label>
+        <textarea data-k="q-pregunta" data-eq="${eq}" placeholder="Ej.: Juego de casino con una rueda giratoria y una bola">${esc(q.pregunta)}</textarea>
+        <label class="f">Respuesta correcta</label>
+        <input data-k="q-respuesta" data-eq="${eq}" value="${esc(q.respuesta)}" placeholder="Ej.: Ruleta">
+        <div class="warn" id="warn${eq}">${avisoLetra(q)}</div>
+        <p class="hint" style="margin:.2rem 0 0">Si vale más de una, sepáralas con <b>/</b> (ej.: <i>Bacará / Baccarat</i>). No importan mayúsculas ni tildes.</p>
+        <div class="pista-box">
+          <button class="switch ${q.pista.tiene ? 'on' : ''}" data-act="pista-on" data-eq="${eq}"><i></i>💡 ¿Tiene pista?</button>
+          ${q.pista.tiene ? `
+            <label class="f">Texto de la pista (opcional)</label>
+            <input data-k="q-pista-texto" data-eq="${eq}" value="${esc(q.pista.texto)}" placeholder="Ej.: Gira y gira… ¡hagan juego!">
+            <label class="f">Foto de la pista (opcional)</label>
+            <div class="row"><button class="btn ghost sm" data-act="img-subir" data-eq="${eq}">📷 Subir foto</button>
+              <input data-k="q-pista-url" data-eq="${eq}" value="${q.pista.imagen.startsWith('data:') ? '' : esc(q.pista.imagen)}" placeholder="…o pega la URL de una imagen" style="flex:1;min-width:200px"></div>
+            <div class="img-prev" id="imgprev${eq}">${q.pista.imagen ? `<img src="${esc(q.pista.imagen)}" alt="pista"><button class="btn bad sm" data-act="img-quitar" data-eq="${eq}">Quitar foto</button>` : ''}</div>` : ''}
+        </div>
+      </div>
+      <div class="ed-foot"><button class="btn ghost" data-act="mover" data-eq="${eq}" data-d="-1">← ${R[(i + 26) % 27].letra}</button><button class="btn" data-act="mover" data-eq="${eq}" data-d="1">Siguiente: ${R[(i + 1) % 27].letra} →</button></div>
+    </div>
+  </div>`;
+}
+function lchipCls(x) { return [!x.activa ? 'inactiva' : '', lista(x) ? 'lleno' : '', x.pista.tiene && (x.pista.texto || x.pista.imagen) ? 'conpista' : ''].join(' '); }
+function avisoLetra(q) {
+  if (!q.respuesta.trim()) return '';
+  const L = norm(q.letra), alts = q.respuesta.split('/').map(norm).filter(Boolean);
+  if (q.tipo === 'empieza' && alts.some(a => !a.startsWith(L))) return `⚠ Ojo: la respuesta no empieza por ${q.letra}.`;
+  if (q.tipo === 'contiene' && alts.some(a => !a.includes(L))) return `⚠ Ojo: la respuesta no contiene la ${q.letra}.`;
+  return '';
+}
+function cfgArchivoHTML() {
+  return `<div class="grid2">
+    <div class="panel"><h3 class="gold">💾 Copia de seguridad</h3>
+      <p class="hint">Descarga toda la configuración (equipos, tiempo, preguntas y fotos) en un archivo. Así puedes llevarla a otro ordenador o guardar varias partidas.</p>
+      <div class="row"><button class="btn" data-act="exportar">⬇ Descargar configuración</button><button class="btn ghost" data-act="importar">⬆ Cargar archivo</button></div></div>
+    <div class="panel"><h3 class="gold">🃏 Preguntas de ejemplo</h3>
+      <p class="hint">Rellena los dos roscos con preguntas temáticas de casino para probar el juego. Sustituye las preguntas actuales.</p>
+      <div class="row"><button class="btn ghost" data-act="ejemplo">Cargar ejemplo</button><button class="btn bad sm" data-act="borrar-todo">Borrar todo</button></div></div>
+  </div>`;
+}
+
+/* ---------- SALA / QR ---------- */
+function baseURL() { return cfg.urlPublica || location.href.split(/[?#]/)[0]; }
+function urlEquipo(i) { return baseURL() + '?sala=' + encodeURIComponent(salaId) + '&equipo=' + i; }
+function salaHTML() {
+  const faltan = [0, 1].map(i => cfg.roscos[i].filter(lista).length);
+  const enJuego = game && game.fase === 'juego';
+  return `<div class="wrap">
+    <h1 class="titulo">¡Hagan juego! Que entren los jugadores</h1>
+    <p class="hint">Cada equipo escanea <b>su</b> código con la cámara del móvil. Desde el móvil escriben sugerencias y el líder 👑 elige cuál se manda a comprobar.</p>
+    ${location.protocol === 'file:' && !cfg.urlPublica ? `<div class="aviso">⚠ Has abierto el juego como archivo del ordenador (<code>file://</code>) y los móviles no pueden entrar ahí. Súbelo a GitHub Pages y abre esa dirección, o escribe abajo la dirección pública donde está publicado.</div>` : ''}
+    ${errorPeer ? `<div class="aviso">⚠ ${esc(errorPeer)}</div>` : ''}
+    <div class="sala-grid">${[0, 1].map(i => `<div class="panel qr-card t${i}">
+      <div class="qr-title"><span class="suit">${SUITS[i]}</span>${esc(cfg.equipos[i].nombre)}</div>
+      <div class="qr" id="qr${i}"><div class="cargando">🎰 Abriendo la mesa…</div></div>
+      <a class="enlace" id="link${i}" target="_blank" rel="noopener"></a>
+      <div class="conectados" id="jug${i}"></div>
+      <p class="lider-info">👑 Líder: <b class="gold" id="lid${i}">${esc(cfg.equipos[i].lider) || 'cualquiera'}</b> · toca la corona de un jugador conectado para cambiarlo</p>
+    </div>`).join('')}</div>
+    <div class="panel sala-pie">
+      <label class="f" style="margin-top:0">Dirección pública del juego (la que abren los QR)</label>
+      <input data-k="urlpub" value="${esc(baseURL())}">
+      ${faltan.some(n => n === 0) ? `<div class="aviso">⚠ Algún rosco no tiene preguntas listas. Ve a <b>Configurar</b> o carga el ejemplo.</div>` : `<p class="hint">Rosco ♥: <b>${faltan[0]}</b> letras · Rosco ♠: <b>${faltan[1]}</b> letras · ${fmt(cfg.tiempo)} por equipo</p>`}
+      <div class="acciones">${enJuego
+        ? `<button class="btn ghost" data-act="nueva">🔄 Empezar de cero</button><button class="btn lg" data-go="juego">Volver a la partida ▶</button>`
+        : `<span class="hint">Se puede jugar también sin móviles: el presentador marca acierto / fallo / paso.</span><button class="btn lg" data-act="empezar">🎲 Empezar partida</button>`}</div>
+    </div>
+  </div>`;
+}
+function pintaQRs() {
+  for (const i of [0, 1]) {
+    const box = $('#qr' + i), link = $('#link' + i);
+    if (!box) continue;
+    if (!peerListo || !salaId) { box.innerHTML = `<div class="cargando">${errorPeer ? '⚠ Sin conexión' : '🎰 Abriendo la mesa…'}</div>`; link.textContent = ''; continue; }
+    const url = urlEquipo(i);
+    link.href = url; link.textContent = url;
+    if (window.qrcode) { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); box.innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
+    else box.innerHTML = '<div class="cargando">No se pudo cargar el generador de QR. Usa el enlace.</div>';
+  }
+}
+function pintaJugadores() {
+  const n = $('#nav-n'); if (n) { n.textContent = jugadores.size; n.classList.toggle('hidden', !jugadores.size); }
+  for (const i of [0, 1]) {
+    const js = [...jugadores.values()].filter(j => j.equipo === i);
+    const box = $('#jug' + i);
+    if (box) box.innerHTML = js.length ? js.map(j => `<span class="jug ${cfg.equipos[i].lider && esLider(i, j.nombre) ? 'lider' : ''}">${esc(j.nombre)}<button data-act="hacer-lider" data-eq="${i}" data-n="${esc(j.nombre)}" title="Hacer líder">👑</button></span>`).join('') : '<span class="hint">Nadie conectado todavía…</span>';
+    const lid = $('#lid' + i); if (lid) lid.textContent = cfg.equipos[i].lider || 'cualquiera';
+    const c = $('#conn' + i); if (c) c.textContent = '📱 ' + js.length;
+  }
+}
+
+/* ---------- PARTIDA ---------- */
+function nuevaPartida() {
+  const equipos = [0, 1].map(i => {
+    const letras = cfg.roscos[i].filter(lista).map(q => q.letra);
+    return { letras, estados: Object.fromEntries(letras.map(l => [l, 'pendiente'])), pos: 0, restante: cfg.tiempo, terminado: !letras.length, respuestas: {} };
+  });
+  const turno = cfg.empieza === 'azar' ? (Math.random() < .5 ? 0 : 1) : +cfg.empieza;
+  game = { fase: 'juego', turno, corriendo: false, juzgando: null, equipos, sug: [[], []], pistaVisible: false };
+  ui.verSol = false;
+  guardaPartida();
+  toast(`🎲 Empieza ${SUITS[turno]} ${cfg.equipos[turno].nombre}`);
+}
+function juegoHTML() {
+  return `<div class="mesa">${ladoHTML(0)}<div class="centro-col">${centroHTML()}</div>${ladoHTML(1)}</div>${game.juzgando ? juzgarHTML() : ''}`;
+}
+function ladoHTML(i) {
+  const e = game.equipos[i];
+  const n = [...jugadores.values()].filter(j => j.equipo === i).length;
+  const s = Math.ceil(e.restante);
+  return `<section class="lado t${i} ${game.turno === i ? 'activo' : 'inactivo'}">
+    <div class="lado-head"><span class="suit">${SUITS[i]}</span><h2>${esc(cfg.equipos[i].nombre)}</h2><span class="conn" id="conn${i}">📱 ${n}</span></div>
+    ${roscoHTML(e.letras, e.estados, e.terminado ? -1 : e.pos,
+      `<div class="reloj ${s <= 10 && game.turno === i && game.corriendo ? 'low' : ''}" id="reloj${i}">${fmt(s)}</div>
+       <div class="marcador"><span class="okc">✓ ${cuenta(e, 'acierto')}</span><span class="badc">✗ ${cuenta(e, 'fallo')}</span></div>
+       ${e.terminado ? '<div class="fin-tag">TERMINADO</div>' : ''}`)}
+  </section>`;
+}
+function centroHTML() {
+  const t = game.turno, e = game.equipos[t], eq = cfg.equipos[t], q = preguntaDe(t);
+  const otroTerminado = game.equipos[1 - t].terminado;
+  let cuerpo;
+  if (!game.corriendo && !game.juzgando) {
+    const empezado = e.letras.some(l => e.estados[l] !== 'pendiente') || e.restante < cfg.tiempo;
+    cuerpo = `<div class="turno-card t${t}"><div class="suit-xl">${SUITS[t]}</div>
+      <p class="kicker">${otroTerminado && empezado ? 'Sigue jugando' : 'Turno de'}</p><h2>${esc(eq.nombre)}</h2>
+      <p class="hint">Letra <b class="gold">${q.letra}</b> · quedan ${fmt(e.restante)} · ${e.letras.filter(l => ['pendiente', 'pasada'].includes(e.estados[l])).length} letras por jugar</p>
+      <button class="btn lg" data-act="iniciar">▶ ${empezado ? '¡Seguimos!' : '¡A jugar!'} <kbd>Espacio</kbd></button></div>`;
+  } else {
+    cuerpo = `<div class="carta t${t}" data-l="${q.letra}" data-s="${SUITS[t]}">
+        <div class="carta-head"><span class="tipo">${q.tipo === 'contiene' ? 'Contiene la' : 'Empieza por'}</span><span class="letra-xl">${q.letra}</span></div>
+        <p class="pregunta">${esc(q.pregunta) || '<i>(Sin pregunta)</i>'}</p>
+        ${game.pistaVisible && tienePista(q) ? `<div class="pista">💡 ${esc(q.pista.texto)}${q.pista.imagen ? `<img src="${esc(q.pista.imagen)}" alt="Pista">` : ''}</div>` : ''}
+      </div>
+      <div class="panel sugs t${t}"><div class="sugs-h">💬 Sugerencias desde los móviles <span>👑 ${esc(eq.lider) || 'cualquiera'} decide</span></div>
+        <div class="sugs-list">${game.sug[t].length ? game.sug[t].map(s => `<span class="sug"><b>${esc(s.autor)}</b>${esc(s.texto)}</span>`).join('') : '<span class="hint">Aquí aparecerán las respuestas que escriban los jugadores…</span>'}</div></div>`;
+  }
+  const dis = game.corriendo ? '' : 'disabled';
+  return cuerpo + `<div class="controles">
+    <button class="btn ok" data-act="acierto" ${dis}>✓ Acierto <kbd>1</kbd></button>
+    <button class="btn bad" data-act="fallo" ${dis}>✗ Fallo <kbd>2</kbd></button>
+    <button class="btn pass" data-act="paso" ${dis}>↻ Paso <kbd>3</kbd></button>
+    <button class="btn ghost" data-act="pista" ${game.corriendo && tienePista(q) && !game.pistaVisible ? '' : 'disabled'}>💡 Pista <kbd>P</kbd></button>
+    <button class="btn ghost" data-act="pausa" ${dis}>⏸ Pausa</button>
+  </div>
+  <div class="leyenda"><span style="--c:var(--ok)">Acierto</span><span style="--c:var(--bad)">Fallo</span><span style="--c:var(--pass)">Pasada</span><span style="--c:#c9971f">Turno actual</span></div>`;
+}
+function juzgarHTML() {
+  const t = game.turno, q = preguntaDe(t);
+  return `<div class="modal-bg"><div class="modal panel t${t}">
+    <p class="kicker">${SUITS[t]} ${esc(cfg.equipos[t].nombre)} responde (letra ${q.letra})</p>
+    <div class="resp-grande">«${esc(game.juzgando.texto)}»</div>
+    <p>La respuesta correcta es <b class="gold">${esc(q.respuesta)}</b></p>
+    <p class="hint">No coincide exactamente. ¿Se da por buena?</p>
+    <div class="row"><button class="btn bad lg" data-act="j-fallo">✗ Es fallo <kbd>2</kbd></button><button class="btn ok lg" data-act="j-buena">✓ Dar por buena <kbd>1</kbd></button></div>
+  </div></div>`;
+}
+function refresca() { if (ui.vista === 'juego' || ui.vista === 'fin') render(); guardaPartida(); difunde(); }
+
+function iniciar() {
+  if (!game || game.fase !== 'juego' || game.corriendo || game.juzgando) return;
+  if (game.equipos[game.turno].terminado) return;
+  game.corriendo = true; sonido('start'); refresca();
+}
+function pausar() { if (!game || !game.corriendo) return; game.corriendo = false; refresca(); }
+
+function marcar(res, texto) {
+  if (!game || game.fase !== 'juego') return;
+  const t = game.turno, e = game.equipos[t];
+  if (e.terminado) return;
+  const veniaDeJuicio = !!game.juzgando;
+  const l = e.letras[e.pos], q = preguntaDe(t, l);
+  e.estados[l] = res === 'paso' ? 'pasada' : res;
+  if (texto) e.respuestas[l] = texto;
+  efecto(res, l, texto, q.respuesta);
+  aEquipo(t, { t: 'resultado', res, letra: l, texto: texto || '', correcta: res === 'fallo' ? q.respuesta : '' });
+  game.sug[t] = []; game.pistaVisible = false; game.juzgando = null;
+  avanzar(e);
+  if (res === 'acierto' && !e.terminado) { if (veniaDeJuicio) game.corriendo = true; }
+  else finTurno();
+  refresca();
+}
+function avanzar(e) {
+  const n = e.letras.length;
+  for (let k = 1; k <= n; k++) {
+    const i = (e.pos + k) % n, s = e.estados[e.letras[i]];
+    if (s === 'pendiente' || s === 'pasada') { e.pos = i; return; }
+  }
+  e.terminado = true;
+}
+function finTurno() {
+  game.corriendo = false;
+  const A = game.equipos, o = 1 - game.turno;
+  if (A[0].terminado && A[1].terminado) { terminar(); return; }
+  if (!A[o].terminado) game.turno = o;
+}
+function terminar() {
+  game.fase = 'fin'; game.corriendo = false; ui.vista = 'fin';
+  setTimeout(() => sonido('win'), 900);
+}
+function tiempoAgotado() {
+  const t = game.turno, e = game.equipos[t];
+  e.restante = 0; e.terminado = true;
+  game.sug[t] = []; game.pistaVisible = false; game.juzgando = null;
+  sonido('bad'); toast(`⏰ ¡Se acabó el tiempo de ${cfg.equipos[t].nombre}!`);
+  aEquipo(t, { t: 'resultado', res: 'tiempo', letra: '', texto: '', correcta: '' });
+  finTurno(); refresca();
+}
+function mostrarPista() {
+  if (!game || !game.corriendo || game.pistaVisible) return;
+  const t = game.turno, q = preguntaDe(t);
+  if (!tienePista(q)) return;
+  game.pistaVisible = true;
+  if (q.pista.imagen) aEquipo(t, { t: 'pistaImg', key: t + '-' + q.letra, img: q.pista.imagen });
+  refresca();
+}
+function responder(eq, texto) {
+  if (!game || game.fase !== 'juego' || game.turno !== eq || !game.corriendo) return false;
+  texto = String(texto).trim().slice(0, 60);
+  if (!texto) return false;
+  if (comprueba(eq, texto)) marcar('acierto', texto);
+  else { game.corriendo = false; game.juzgando = { texto }; refresca(); }
+  return true;
+}
+function efecto(res, l, texto, correcta) {
+  sonido(res === 'acierto' ? 'ok' : res === 'fallo' ? 'bad' : 'pass');
+  const el = document.createElement('div');
+  el.className = 'flash ' + res;
+  el.innerHTML = `<div class="flash-in"><div class="chip big ${res === 'paso' ? 'pasada' : res}">${l}</div>
+    <h2>${res === 'acierto' ? '¡Acierto!' : res === 'fallo' ? '¡Fallo!' : '¡Paso!'}</h2>
+    ${texto ? `<p>«${esc(texto)}»</p>` : ''}${res === 'fallo' ? `<p class="era">Era: <b>${esc(correcta)}</b></p>` : ''}</div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), res === 'fallo' ? 2600 : 1500);
+}
+
+/* reloj */
+let ultimo = performance.now();
+setInterval(() => {
+  const ahora = performance.now(), dt = (ahora - ultimo) / 1000; ultimo = ahora;
+  if (!game || game.fase !== 'juego' || !game.corriendo) return;
+  const t = game.turno, e = game.equipos[t];
+  const antes = Math.ceil(e.restante);
+  e.restante = Math.max(0, e.restante - dt);
+  const ya = Math.ceil(e.restante);
+  if (e.restante <= 0) { tiempoAgotado(); return; }
+  if (ya !== antes) {
+    const r = $('#reloj' + t);
+    if (r) { r.textContent = fmt(ya); r.classList.toggle('low', ya <= 10); }
+    if (ya <= 10) sonido('tick');
+    guardaPartida(); difunde();
+  }
+}, 200);
+
+/* ---------- FINAL ---------- */
+function marcadores() {
+  const s = game.equipos.map(e => ({ a: cuenta(e, 'acierto'), f: cuenta(e, 'fallo') }));
+  const w = s[0].a !== s[1].a ? (s[0].a > s[1].a ? 0 : 1) : s[0].f !== s[1].f ? (s[0].f < s[1].f ? 0 : 1) : -1;
+  return { s, w };
+}
+function finHTML() {
+  const { s, w } = marcadores();
+  const colores = ['#1fa35b', '#d23246', '#e3b34c', '#262b36', '#57b0ff', '#e08a1a'];
+  const lluvia = Array.from({ length: 36 }, (_, k) => `<div class="chip" style="--c:${colores[k % 6]};left:${Math.random() * 100}%;animation-duration:${3 + Math.random() * 4}s;animation-delay:${Math.random() * 2.5}s"></div>`).join('');
+  return `<div class="lluvia">${lluvia}</div><div class="fin">
+    <p class="kicker">Fin de la partida</p>
+    <h1 class="titulo-xl">${w < 0 ? '¡Empate en la mesa!' : `¡${SUITS[w]} ${esc(cfg.equipos[w].nombre)} se lleva el bote!`}</h1>
+    <div class="fin-grid">${[0, 1].map(i => {
+      const e = game.equipos[i];
+      return `<div class="panel fin-eq t${i} ${w === i ? 'win' : ''}"><h2><span class="suit">${SUITS[i]}</span> ${esc(cfg.equipos[i].nombre)} ${w === i ? '🏆' : ''}</h2>
+        ${roscoHTML(e.letras, e.estados, -1, `<div class="big-score">${s[i].a}</div><div class="sub-score">aciertos · ${s[i].f} fallos</div>`)}</div>`;
+    }).join('')}</div>
+    <div class="row"><button class="btn lg" data-act="revancha">🎲 Revancha</button><button class="btn ghost" data-act="ver-sol">📜 ${ui.verSol ? 'Ocultar' : 'Ver'} soluciones</button><button class="btn ghost" data-go="config">⚙️ Configurar</button></div>
+    ${ui.verSol ? `<div class="grid2 sol">${[0, 1].map(i => {
+      const e = game.equipos[i];
+      return `<div class="panel t${i}"><h3><span class="suit">${SUITS[i]}</span> ${esc(cfg.equipos[i].nombre)}</h3><table><tr><th></th><th>Pregunta</th><th>Respuesta</th><th>Dijeron</th></tr>
+        ${e.letras.map(l => { const q = preguntaDe(i, l), st = e.estados[l];
+          return `<tr><td><span class="st" style="--c:var(--${st === 'acierto' ? 'ok' : st === 'fallo' ? 'bad' : st === 'pasada' ? 'pass' : 'pend'})"></span> <b>${l}</b></td><td>${esc(q.pregunta)}</td><td class="gold">${esc(q.respuesta)}</td><td>${esc(e.respuestas[l] || '')}</td></tr>`; }).join('')}</table></div>`;
+    }).join('')}</div>` : ''}
+  </div>`;
+}
+
+/* ---------- CONEXIÓN (PeerJS) ---------- */
+function nuevaSala() { const id = 'rosco-royale-' + Math.random().toString(36).slice(2, 8); localStorage.setItem(K_SALA, id); return id; }
+function iniciaPeer() {
+  if (!window.Peer) { errorPeer = 'No se pudo cargar el sistema de conexión (¿sin internet?). Puedes jugar en modo manual sin móviles.'; if (ui.vista === 'sala') render(); return; }
+  salaId = localStorage.getItem(K_SALA) || nuevaSala();
+  creaPeer();
+}
+function creaPeer() {
+  peer = new Peer(salaId, { debug: 0 });
+  peer.on('open', () => { peerListo = true; errorPeer = ''; intentosId = 0; if (ui.vista === 'sala') pintaQRs(); });
+  peer.on('connection', conn => {
+    conn.on('data', m => alRecibir(conn, m));
+    conn.on('close', () => { if (jugadores.delete(conn.peer)) pintaJugadores(); });
+    conn.on('error', () => {});
+  });
+  peer.on('disconnected', () => { setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
+  peer.on('error', err => {
+    if (err.type === 'unavailable-id') {
+      try { peer.destroy(); } catch (e) {}
+      if (++intentosId >= 3) { salaId = nuevaSala(); intentosId = 0; }
+      setTimeout(creaPeer, 2500);
+    } else if (['network', 'server-error', 'socket-error', 'socket-closed', 'browser-incompatible'].includes(err.type)) {
+      peerListo = false; errorPeer = 'Problema de conexión con el servidor de enlace. Reintentando…';
+      if (ui.vista === 'sala') pintaQRs();
+      if (peer.destroyed) setTimeout(creaPeer, 4000);
+    }
+  });
+}
+function estadoPara(j) {
+  const eq = j.equipo, E = cfg.equipos[eq];
+  const o = { t: 'estado', fase: game ? game.fase : 'sala', equipo: eq, nombre: E.nombre, rival: cfg.equipos[1 - eq].nombre,
+    integrantes: E.integrantes, lider: E.lider, esLider: esLider(eq, j.nombre) };
+  if (!game) return o;
+  const e = game.equipos[eq];
+  Object.assign(o, { miTurno: game.fase === 'juego' && game.turno === eq, corriendo: game.corriendo, juzgando: !!game.juzgando,
+    restante: Math.ceil(e.restante), letras: e.letras, estados: e.estados, pos: e.terminado ? -1 : e.pos, terminado: e.terminado,
+    aciertos: cuenta(e, 'acierto'), fallos: cuenta(e, 'fallo'), sug: game.sug[eq] });
+  if (o.miTurno && !e.terminado) {
+    const q = preguntaDe(eq);
+    o.letra = q.letra;
+    if (game.corriendo || game.juzgando)
+      o.pregunta = { letra: q.letra, tipo: q.tipo, texto: q.pregunta, tienePista: !!tienePista(q), pistaVisible: game.pistaVisible, pistaTexto: game.pistaVisible ? q.pista.texto : '', hayImg: !!q.pista.imagen };
+  }
+  if (game.fase === 'fin') { const m = marcadores(); o.final = { w: m.w, s: m.s, nombres: cfg.equipos.map(x => x.nombre) }; }
+  return o;
+}
+function enviar(j, m) { try { if (j.conn.open) j.conn.send(m); } catch (e) {} }
+function difunde() { for (const j of jugadores.values()) enviar(j, estadoPara(j)); }
+function aEquipo(eq, m) { for (const j of jugadores.values()) if (j.equipo === eq) enviar(j, m); }
+function alRecibir(conn, m) {
+  if (!m || typeof m !== 'object') return;
+  const j = jugadores.get(conn.peer);
+  const txt = v => String(v || '').trim().slice(0, 60);
+  switch (m.t) {
+    case 'info': {
+      const eq = m.equipo === 1 ? 1 : 0;
+      try { conn.send({ t: 'info', equipo: eq, nombre: cfg.equipos[eq].nombre, integrantes: cfg.equipos[eq].integrantes, lider: cfg.equipos[eq].lider }); } catch (e) {}
+      break;
+    }
+    case 'hola': {
+      const eq = m.equipo === 1 ? 1 : 0, nombre = txt(m.nombre).slice(0, 24) || 'Jugador';
+      for (const [id, o] of jugadores) if (id !== conn.peer && o.equipo === eq && o.nombre === nombre) { jugadores.delete(id); try { o.conn.close(); } catch (e) {} }
+      const nuevo = !j;
+      const jj = { conn, equipo: eq, nombre };
+      jugadores.set(conn.peer, jj);
+      enviar(jj, estadoPara(jj));
+      if (game && game.pistaVisible && game.turno === eq) { const q = preguntaDe(eq); if (q.pista.imagen) enviar(jj, { t: 'pistaImg', key: eq + '-' + q.letra, img: q.pista.imagen }); }
+      if (nuevo) toast(`${SUITS[eq]} ${nombre} se ha sentado a la mesa`);
+      pintaJugadores();
+      break;
+    }
+    case 'sug': {
+      if (!j || !game || game.fase !== 'juego' || game.turno !== j.equipo || !game.corriendo) return;
+      const texto = txt(m.texto); if (!texto) return;
+      const L = game.sug[j.equipo];
+      L.push({ id: Date.now() + '' + Math.random(), autor: j.nombre, texto });
+      if (L.length > 40) L.shift();
+      refresca();
+      break;
+    }
+    case 'enviar': {
+      if (!j) return;
+      if (!esLider(j.equipo, j.nombre)) return enviar(j, { t: 'aviso', texto: 'Solo el líder puede enviar la respuesta' });
+      if (!responder(j.equipo, m.texto)) enviar(j, { t: 'aviso', texto: 'Ahora no se puede enviar: el turno no está en marcha' });
+      break;
+    }
+    case 'paso': if (j && esLider(j.equipo, j.nombre) && game && game.corriendo && game.turno === j.equipo) marcar('paso'); break;
+    case 'pista': if (j && esLider(j.equipo, j.nombre) && game && game.corriendo && game.turno === j.equipo) mostrarPista(); break;
+  }
+}
+
+/* ---------- EVENTOS ---------- */
+function accion(act, d) {
+  const eq = d.eq !== undefined ? +d.eq : null;
+  const R = eq !== null ? cfg.roscos[eq] : null;
+  const q = R ? R[ui.sel[eq]] : null;
+  switch (act) {
+    case 'tab': ui.tab = d.tab; render(); break;
+    case 'lider': { const m = cfg.equipos[eq].integrantes[+d.j]; cfg.equipos[eq].lider = cfg.equipos[eq].lider === m ? '' : m; guardaCfg(); render(); difunde(); break; }
+    case 'quitar': { const E = cfg.equipos[eq], m = E.integrantes[+d.j]; E.integrantes.splice(+d.j, 1); if (E.lider === m) E.lider = ''; guardaCfg(); render(); difunde(); break; }
+    case 'hacer-lider': { const E = cfg.equipos[eq]; E.lider = norm(E.lider) === norm(d.n) ? '' : d.n; if (E.lider && !E.integrantes.includes(d.n)) E.integrantes.push(d.n); guardaCfg(); pintaJugadores(); difunde(); break; }
+    case 't-mas': cfg.tiempo = Math.min(900, Math.max(30, cfg.tiempo + +d.d)); guardaCfg(); render(); break;
+    case 't-set': cfg.tiempo = +d.v; guardaCfg(); render(); break;
+    case 'empieza': cfg.empieza = d.v; guardaCfg(); render(); break;
+    case 'letra': ui.sel[eq] = +d.i; render(); break;
+    case 'mover': ui.sel[eq] = (ui.sel[eq] + +d.d + 27) % 27; render(); { const t = $('textarea[data-k="q-pregunta"]'); if (t) t.focus(); } break;
+    case 'activa': q.activa = !q.activa; guardaCfg(); render(); break;
+    case 'tipo': q.tipo = d.v; guardaCfg(); render(); break;
+    case 'pista-on': q.pista.tiene = !q.pista.tiene; guardaCfg(); render(); break;
+    case 'img-subir': { const f = $('#file-img'); f.dataset.eq = eq; f.value = ''; f.click(); break; }
+    case 'img-quitar': q.pista.imagen = ''; guardaCfg(); render(); break;
+    case 'copiar':
+      if (confirm(`¿Copiar todas las preguntas del rosco de ${cfg.equipos[1 - eq].nombre} a este? Se reemplazarán las actuales.`)) { cfg.roscos[eq] = JSON.parse(JSON.stringify(cfg.roscos[1 - eq])); guardaCfg(); render(); }
+      break;
+    case 'vaciar':
+      if (confirm('¿Vaciar todas las preguntas de este rosco?')) { cfg.roscos[eq] = LETRAS.map(letraVacia); guardaCfg(); render(); }
+      break;
+    case 'exportar': {
+      const blob = new Blob([JSON.stringify(cfg, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rosco-royale-config.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000); break;
+    }
+    case 'importar': { const f = $('#file-json'); f.value = ''; f.click(); break; }
+    case 'ejemplo': if (confirm('¿Cargar las preguntas de ejemplo en los dos roscos? Se reemplazarán las actuales.')) { cargaEjemplo(); guardaCfg(); render(); toast('🃏 Preguntas de ejemplo cargadas'); } break;
+    case 'borrar-todo': if (confirm('¿Borrar TODA la configuración (equipos y preguntas)?')) { cfg = configDefault(); guardaCfg(); render(); } break;
+    case 'empezar': {
+      const n = [0, 1].map(i => cfg.roscos[i].filter(lista).length);
+      if (n.some(x => !x)) { toast('⚠ Cada rosco necesita al menos una letra con pregunta y respuesta', 'bad'); return; }
+      nuevaPartida(); ir('juego'); difunde(); break;
+    }
+    case 'nueva': if (confirm('¿Terminar la partida actual y empezar otra desde cero?')) { game = null; guardaPartida(); render(); difunde(); } break;
+    case 'revancha': nuevaPartida(); ir('juego'); difunde(); break;
+    case 'ver-sol': ui.verSol = !ui.verSol; render(); break;
+    case 'iniciar': iniciar(); break;
+    case 'pausa': pausar(); break;
+    case 'acierto': if (game && game.corriendo) marcar('acierto'); break;
+    case 'fallo': if (game && game.corriendo) marcar('fallo'); break;
+    case 'paso': if (game && game.corriendo) marcar('paso'); break;
+    case 'pista': mostrarPista(); break;
+    case 'j-fallo': if (game && game.juzgando) marcar('fallo', game.juzgando.texto); break;
+    case 'j-buena': if (game && game.juzgando) marcar('acierto', game.juzgando.texto); break;
+  }
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-go],[data-act]');
+  if (!b || b.disabled) return;
+  if (b.dataset.go) return ir(b.dataset.go);
+  ev.preventDefault();
+  accion(b.dataset.act, b.dataset);
+});
+document.addEventListener('submit', ev => {
+  const f = ev.target.closest('[data-form="miembro"]'); if (!f) return;
+  ev.preventDefault();
+  const eq = +f.dataset.eq, inp = f.querySelector('input'), n = inp.value.trim().slice(0, 24);
+  if (!n) return;
+  const E = cfg.equipos[eq];
+  if (!E.integrantes.some(x => norm(x) === norm(n))) E.integrantes.push(n);
+  if (E.integrantes.length === 1 && !E.lider) E.lider = n;
+  guardaCfg(); render(); difunde();
+  const ni = $('#add' + eq); if (ni) ni.focus();
+});
+document.addEventListener('input', ev => {
+  const el = ev.target, k = el.dataset.k; if (!k) return;
+  const eq = el.dataset.eq !== undefined ? +el.dataset.eq : null;
+  const q = eq !== null ? cfg.roscos[eq][ui.sel[eq]] : null;
+  if (k === 'eq-nombre') { cfg.equipos[eq].nombre = el.value.slice(0, 24) || (eq ? 'Picas' : 'Corazones'); }
+  else if (k === 'q-pregunta') q.pregunta = el.value;
+  else if (k === 'q-respuesta') q.respuesta = el.value;
+  else if (k === 'q-pista-texto') q.pista.texto = el.value;
+  else if (k === 'q-pista-url') {
+    q.pista.imagen = el.value.trim();
+    const p = $('#imgprev' + eq); if (p) p.innerHTML = q.pista.imagen ? `<img src="${esc(q.pista.imagen)}" alt="pista"><button class="btn bad sm" data-act="img-quitar" data-eq="${eq}">Quitar foto</button>` : '';
+  }
+  else if (k === 'urlpub') { const v = el.value.trim(); cfg.urlPublica = v === location.href.split(/[?#]/)[0] ? '' : v; pintaQRs(); }
+  if (q) {
+    const c = $(`#lc${eq}-${ui.sel[eq]}`); if (c) c.className = `lchip ${lchipCls(q)} sel`;
+    const w = $('#warn' + eq); if (w) w.textContent = avisoLetra(q);
+  }
+  guardaCfg();
+});
+$('#file-img').addEventListener('change', async ev => {
+  const file = ev.target.files[0], eq = +ev.target.dataset.eq; if (!file) return;
+  try { const url = await reduceImagen(file); cfg.roscos[eq][ui.sel[eq]].pista.imagen = url; guardaCfg(); render(); }
+  catch (e) { toast('No se pudo leer la imagen', 'bad'); }
+});
+$('#file-json').addEventListener('change', ev => {
+  const file = ev.target.files[0]; if (!file) return;
+  const fr = new FileReader();
+  fr.onload = () => { try { cfg = arreglaCfg(JSON.parse(fr.result)); guardaCfg(); render(); toast('✅ Configuración cargada'); } catch (e) { toast('Ese archivo no es una configuración válida', 'bad'); } };
+  fr.readAsText(file);
+});
+function reduceImagen(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 800 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', .8));
+      };
+      img.onerror = rej; img.src = fr.result;
+    };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+document.addEventListener('keydown', ev => {
+  if (ui.vista !== 'juego' || !game || game.fase !== 'juego') return;
+  if (ev.target.matches('input,textarea,select')) return;
+  const k = ev.key.toLowerCase();
+  if (game.juzgando) { if (k === '1') accion('j-buena', {}); else if (k === '2') accion('j-fallo', {}); return; }
+  if (ev.code === 'Space') { ev.preventDefault(); game.corriendo ? pausar() : iniciar(); }
+  else if (k === '1') accion('acierto', {});
+  else if (k === '2') accion('fallo', {});
+  else if (k === '3') accion('paso', {});
+  else if (k === 'p') accion('pista', {});
+});
+
+/* ---------- Preguntas de ejemplo ---------- */
+function cargaEjemplo() {
+  const dado = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="18" fill="#fff" stroke="#222" stroke-width="4"/><g fill="#c0283a"><circle cx="28" cy="28" r="9"/><circle cx="72" cy="28" r="9"/><circle cx="50" cy="50" r="9"/><circle cx="28" cy="72" r="9"/><circle cx="72" cy="72" r="9"/></g></svg>');
+  const A = [
+    ['A','e','Cantidad de dinero o fichas que se arriesga en un juego','Apuesta'],
+    ['B','e','Juego de cartas de casino en el que se apuesta a la mano del jugador o de la banca','Bacará/Baccarat/Bacarrá','Lo jugaba James Bond'],
+    ['C','e','Establecimiento donde se practican juegos de azar','Casino'],
+    ['D','e','Cubo con puntos del uno al seis en sus caras','Dado','',dado],
+    ['E','e','Combinación de póker formada por cinco cartas de valores consecutivos','Escalera'],
+    ['F','e','Pieza redonda que se usa en el casino en lugar de dinero','Ficha'],
+    ['G','e','Lo que se lleva quien acierta su apuesta','Ganancia/Ganancias'],
+    ['H','e','Edificio donde se alojan los turistas en Las Vegas','Hotel'],
+    ['I','e','País con forma de bota','Italia'],
+    ['J','e','Carta de la baraja francesa que representa a un paje','Jota'],
+    ['K','c','Bebida alcohólica rusa y transparente','Vodka'],
+    ['L','e','Juego de azar en el que se sortean números y premios','Lotería'],
+    ['M','e','Mueble sobre el que se juega a las cartas en el casino','Mesa'],
+    ['N','e','Color de la mitad de las casillas de la ruleta, junto al rojo','Negro'],
+    ['Ñ','c','Acción de hacer creer algo falso, como al tirarse un farol','Engaño'],
+    ['O','e','Metal precioso de color amarillo','Oro'],
+    ['P','e','Juego de cartas famoso por los faroles y la "cara de…"','Póker/Poker'],
+    ['Q','e','Situación de quien lo ha perdido todo y no puede pagar sus deudas','Quiebra','Les pasa a algunas empresas'],
+    ['R','e','Juego de casino con una rueda giratoria y una bola','Ruleta','¡Hagan juego, señores!'],
+    ['S','e','Lo que todo jugador desea tener en el casino','Suerte'],
+    ['T','e','Máquina de juego que funciona con monedas','Tragaperras/Tragamonedas'],
+    ['U','c','Persona que reparte las cartas en la mesa del casino','Crupier/Croupier'],
+    ['V','c','Ciudad de Nevada conocida como la capital mundial del juego','Las Vegas/Vegas'],
+    ['W','e','Bebida alcohólica escocesa destilada de cereales','Whisky/Whiskey/Güisqui'],
+    ['X','c','Lo que se consigue cuando todo sale bien','Éxito'],
+    ['Y','c','Objeto de valor, como un anillo o un collar','Joya'],
+    ['Z','c','Bebida de malta y lúpulo','Cerveza']
+  ];
+  const B = [
+    ['A','e','Carta que vale 1 u 11 en el blackjack','As'],
+    ['B','e','Juego de cartas también llamado «veintiuno»','Blackjack/Black jack'],
+    ['C','e','Palo de la baraja francesa de color rojo con forma de símbolo del amor','Corazones/Corazón'],
+    ['D','e','La piedra preciosa más dura','Diamante'],
+    ['E','e','Plataforma donde actúan los artistas en un espectáculo de Las Vegas','Escenario'],
+    ['F','e','Engaño en el póker para hacer creer que tienes buena mano','Farol','También ilumina la calle'],
+    ['G','e','Bebida alcohólica aromatizada con enebro, base del «gin-tonic»','Ginebra/Gin'],
+    ['H','e','Objeto de metal en forma de U que, según dicen, da buena suerte','Herradura'],
+    ['I','c','Combinación de póker con tres cartas del mismo valor','Trío'],
+    ['J','e','Premio gordo acumulado de una máquina tragaperras','Jackpot'],
+    ['K','e','Palabra inglesa para «rey» que aparece en las cartas','King'],
+    ['L','e','Satélite natural de la Tierra','Luna'],
+    ['M','e','Pequeño país famoso por el casino de Montecarlo','Mónaco'],
+    ['N','e','Momento del día en que brillan los casinos','Noche'],
+    ['Ñ','c','Periodo de 365 días','Año'],
+    ['O','e','Número que trae buena suerte en la cultura china','Ocho'],
+    ['P','e','Palo de la baraja francesa en forma de hoja negra','Picas/Pica'],
+    ['Q','e','Apuesta sobre los resultados de los partidos de fútbol','Quiniela'],
+    ['R','e','Color de la mitad de las casillas de la ruleta, junto al negro','Rojo'],
+    ['S','c','Traje de etiqueta masculino para una noche de gala','Esmoquin/Smoking'],
+    ['T','e','Palo de la baraja francesa con forma de hoja de tres lóbulos','Trébol/Tréboles'],
+    ['U','e','Animal mitológico con un cuerno en la frente','Unicornio'],
+    ['V','e','Bebida que se hace fermentando uvas','Vino'],
+    ['W','e','Red informática mundial (las tres letras de las direcciones)','Web/WWW'],
+    ['X','c','Vehículo con conductor que se alquila para volver del casino','Taxi'],
+    ['Y','e','Embarcación de lujo amarrada en el puerto de Mónaco','Yate'],
+    ['Z','e','Piedra preciosa de color azul','Zafiro']
+  ];
+  [A, B].forEach((set, i) => {
+    cfg.roscos[i] = LETRAS.map(l => {
+      const r = set.find(x => x[0] === l), q = letraVacia(l);
+      if (r) { q.tipo = r[1] === 'c' ? 'contiene' : 'empieza'; q.pregunta = r[2]; q.respuesta = r[3]; if (r[4] || r[5]) q.pista = { tiene: true, texto: r[4] || '', imagen: r[5] || '' }; }
+      return q;
+    });
+  });
+}
+
+/* ---------- arranque ---------- */
+render();
+iniciaPeer();
+}
+
+/* =========================================================
+   MÓVIL DEL JUGADOR
+   ========================================================= */
+function initJugador(sala, eqParam) {
+  const eq = eqParam === '1' ? 1 : 0;
+  const KEY = 'rr_jug_' + sala + '_' + eq;
+  let yo = null; try { yo = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  let peer = null, conn = null, est = null, conectado = false, reintento = null, ultSugs = '', ultRosco = '';
+  const imgs = {};
+  document.body.classList.add('phone');
+  $('#app').innerHTML = `<div class="ph t${eq}">
+    <header class="ph-top"><span class="suit">${SUITS[eq]}</span><div><b id="ph-team">Equipo ${SUITS[eq]}</b><small id="ph-me"></small></div><i id="ph-dot" class="dot"></i></header>
+    <section id="ph-msg" class="ph-sec ph-center"><div class="chip spin-chip" style="--c:var(--team)"></div><p id="ph-msg-t" class="hint">Conectando con la mesa…</p></section>
+    <section id="ph-join" class="ph-sec hidden">
+      <h2>¿Quién eres?</h2><p class="hint">Toca tu nombre o escríbelo.</p>
+      <div id="ph-names" class="names"></div>
+      <form id="ph-join-f" class="ph-row"><input id="ph-name" placeholder="Tu nombre" maxlength="24" autocomplete="off"><button class="btn">Entrar ▶</button></form>
+    </section>
+    <section id="ph-wait" class="ph-sec hidden ph-center" style="padding-top:1.5rem"><div id="ph-wait-t"></div><div class="ph-rosco" id="ph-rosco"></div></section>
+    <section id="ph-play" class="ph-sec hidden">
+      <div class="ph-card"><div class="ph-card-h"><div id="ph-letra" class="chip big"></div><span id="ph-tipo" class="tipo"></span><span id="ph-timer" class="ph-timer"></span></div>
+        <p id="ph-preg" class="ph-preg"></p><div id="ph-pista"></div></div>
+      <form id="ph-sug-f" class="ph-row"><input id="ph-sug" placeholder="Escribe tu respuesta…" autocomplete="off" autocorrect="off" maxlength="60"><button class="btn" id="ph-sug-b">Sugerir</button></form>
+      <div class="ph-sugs-h">💬 Sugerencias del equipo</div><div id="ph-sugs"></div>
+      <div id="ph-lider" class="ph-lider hidden">
+        <div class="ph-lider-h">👑 Eres el líder: elige una sugerencia y envíala</div>
+        <input id="ph-final" placeholder="Respuesta final…" autocomplete="off" maxlength="60">
+        <button id="ph-enviar" class="btn lg">🎯 Enviar respuesta</button>
+        <div class="ph-row"><button id="ph-paso" class="btn pass">↻ Paso</button><button id="ph-pistab" class="btn ghost">💡 Pista</button></div>
+      </div>
+    </section>
+    <section id="ph-fin" class="ph-sec hidden ph-center"></section>
+  </div>`;
+
+  const secciones = ['ph-msg', 'ph-join', 'ph-wait', 'ph-play', 'ph-fin'];
+  const muestra = id => secciones.forEach(s => $('#' + s).classList.toggle('hidden', s !== id));
+  const msg = t => { $('#ph-msg-t').textContent = t; muestra('ph-msg'); };
+  const punto = () => $('#ph-dot').classList.toggle('on', conectado);
+  const manda = m => { try { if (conn && conn.open) { conn.send(m); return true; } } catch (e) {} toast('Sin conexión con la mesa', 'bad'); return false; };
+
+  if (!window.Peer) { msg('No se pudo cargar la conexión. Revisa que tienes internet y recarga la página.'); return; }
+
+  function conecta() {
+    peer = new Peer({ debug: 0 });
+    peer.on('open', abre);
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+    peer.on('error', err => {
+      if (err.type === 'peer-unavailable') { msg('No encuentro la mesa. ¿Está abierta la pantalla del juego? Reintentando…'); programa(abre, 4000); }
+      else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
+        msg('Problema de conexión. Reintentando…');
+        programa(() => { try { peer.destroy(); } catch (e) {} conecta(); }, 4000);
+      }
+    });
+  }
+  function programa(fn, ms) { clearTimeout(reintento); reintento = setTimeout(fn, ms); }
+  function abre() {
+    if (!peer || peer.destroyed) return conecta();
+    if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} return programa(abre, 2000); }
+    const c = peer.connect(sala, { reliable: true });
+    conn = c;
+    c.on('open', () => {
+      conectado = true; punto();
+      if (yo && yo.nombre) c.send({ t: 'hola', equipo: eq, nombre: yo.nombre });
+      else c.send({ t: 'info', equipo: eq });
+    });
+    c.on('data', recibe);
+    c.on('close', () => { if (conn !== c) return; conectado = false; punto(); msg('Se perdió la conexión. Reconectando…'); programa(abre, 2000); });
+    c.on('error', () => {});
+  }
+  function recibe(m) {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'info' || (m.t === 'estado' && !(yo && yo.nombre))) return pideNombre(m);
+    if (m.t === 'estado') { est = m; pinta(); }
+    else if (m.t === 'pistaImg') { imgs[m.key] = m.img; pinta(); }
+    else if (m.t === 'resultado') destello(m);
+    else if (m.t === 'aviso') toast(m.texto, 'bad');
+  }
+  function pideNombre(info) {
+    $('#ph-team').textContent = info.nombre;
+    $('#ph-names').innerHTML = (info.integrantes || []).map(n => `<button data-n="${esc(n)}">${n === info.lider ? '👑 ' : ''}${esc(n)}</button>`).join('');
+    muestra('ph-join');
+  }
+  function entra(nombre) {
+    nombre = String(nombre || '').trim().slice(0, 24); if (!nombre) return;
+    yo = { nombre }; localStorage.setItem(KEY, JSON.stringify(yo));
+    msg('Entrando…');
+    manda({ t: 'hola', equipo: eq, nombre });
+  }
+  $('#ph-names').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) entra(b.dataset.n); });
+  $('#ph-join-f').addEventListener('submit', ev => { ev.preventDefault(); entra($('#ph-name').value); });
+
+  function pinta() {
+    const s = est; if (!s) return;
+    $('#ph-team').textContent = s.nombre;
+    $('#ph-me').textContent = yo.nombre + (s.esLider ? ' · 👑 líder' : '');
+    if (s.fase === 'sala' || !s.letras) {
+      $('#ph-wait-t').innerHTML = `<div class="chip spin-chip" style="--c:var(--team)"></div><h2>¡Dentro, ${esc(yo.nombre)}!</h2><p class="hint">Esperando a que el crupier abra la partida…</p>${s.esLider ? '<p class="lead-note">👑 Eres el líder: tú decides qué respuesta se envía.</p>' : ''}<p class="hint" style="margin-top:2rem">¿No eres ${esc(yo.nombre)}? <a href="#" id="ph-cambia" class="gold">Cambiar nombre</a></p>`;
+      $('#ph-rosco').innerHTML = ''; ultRosco = '';
+      return muestra('ph-wait');
+    }
+    if (s.fase === 'fin') {
+      const f = s.final, gano = f.w === s.equipo;
+      $('#ph-fin').innerHTML = `<div style="font-size:4rem">${f.w < 0 ? '🤝' : gano ? '🏆' : '🎲'}</div><h2>${f.w < 0 ? '¡Empate!' : gano ? '¡Habéis ganado!' : `Gana ${esc(f.nombres[f.w])}`}</h2>
+        <p class="hint">${SUITS[0]} ${esc(f.nombres[0])}: <b>${f.s[0].a}</b> aciertos · ${SUITS[1]} ${esc(f.nombres[1])}: <b>${f.s[1].a}</b> aciertos</p>
+        <div class="ph-rosco">${roscoHTML(s.letras, s.estados, -1, `<div class="big-score">${s.aciertos}</div><div class="sub-score">aciertos</div>`)}</div>`;
+      return muestra('ph-fin');
+    }
+    if (!s.miTurno || s.terminado) {
+      $('#ph-wait-t').innerHTML = s.terminado
+        ? `<h2>¡Rosco terminado!</h2><p class="hint">Esperad al resultado final…</p>`
+        : `<h2>Juega ${esc(s.rival)}</h2><p class="hint">Preparaos: en cuanto fallen o pasen, ¡os toca!</p>`;
+      const k = JSON.stringify([s.estados, s.pos, s.restante]);
+      if (k !== ultRosco) { ultRosco = k; $('#ph-rosco').innerHTML = roscoHTML(s.letras, s.estados, s.pos, `<div class="reloj">${fmt(s.restante)}</div><div class="marcador"><span class="okc">✓ ${s.aciertos}</span><span class="badc">✗ ${s.fallos}</span></div>`); }
+      return muestra('ph-wait');
+    }
+    // ¡Nos toca!
+    muestra('ph-play');
+    const p = s.pregunta;
+    $('#ph-letra').textContent = s.letra || '';
+    $('#ph-timer').textContent = fmt(s.restante);
+    $('#ph-timer').classList.toggle('low', s.restante <= 10);
+    if (p) {
+      $('#ph-tipo').textContent = p.tipo === 'contiene' ? 'Contiene la ' + p.letra : 'Empieza por ' + p.letra;
+      $('#ph-preg').textContent = s.juzgando ? '⚖️ El crupier está revisando vuestra respuesta…' : p.texto;
+      const img = imgs[s.equipo + '-' + p.letra];
+      $('#ph-pista').innerHTML = p.pistaVisible ? `<div class="pista">💡 ${esc(p.pistaTexto)}${p.hayImg && img ? `<img src="${esc(img)}" alt="pista">` : ''}</div>` : '';
+    } else {
+      $('#ph-tipo').textContent = '¡Os toca!';
+      $('#ph-preg').textContent = '⏸ Esperando a que el crupier ponga en marcha el reloj…';
+      $('#ph-pista').innerHTML = '';
+    }
+    const activo = s.corriendo && !!p;
+    $('#ph-sug').disabled = $('#ph-sug-b').disabled = !activo;
+    const k = JSON.stringify(s.sug) + s.esLider;
+    if (k !== ultSugs) {
+      ultSugs = k;
+      const box = $('#ph-sugs');
+      box.classList.toggle('elegibles', s.esLider);
+      box.innerHTML = s.sug.length ? s.sug.slice().reverse().map(x => `<button class="sug" data-t="${esc(x.texto)}"><b>${esc(x.autor)}</b>${esc(x.texto)}</button>`).join('') : '<p class="hint">Todavía no hay sugerencias. ¡Escribe la tuya!</p>';
+    }
+    $('#ph-lider').classList.toggle('hidden', !s.esLider);
+    $('#ph-enviar').disabled = $('#ph-paso').disabled = !activo;
+    $('#ph-pistab').disabled = !activo || !p.tienePista || p.pistaVisible;
+  }
+  document.addEventListener('click', ev => {
+    if (ev.target.id === 'ph-cambia') { ev.preventDefault(); localStorage.removeItem(KEY); location.reload(); }
+  });
+  $('#ph-sugs').addEventListener('click', ev => {
+    const b = ev.target.closest('.sug'); if (!b || !est || !est.esLider) return;
+    $('#ph-final').value = b.dataset.t; $('#ph-final').focus();
+  });
+  $('#ph-sug-f').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const v = $('#ph-sug').value.trim(); if (!v) return;
+    if (manda({ t: 'sug', texto: v })) { $('#ph-sug').value = ''; if (est && est.esLider && !$('#ph-final').value) $('#ph-final').value = v; }
+  });
+  $('#ph-enviar').addEventListener('click', () => {
+    const v = $('#ph-final').value.trim();
+    if (!v) { toast('Elige una sugerencia o escribe la respuesta', 'bad'); return; }
+    if (manda({ t: 'enviar', texto: v })) $('#ph-final').value = '';
+  });
+  $('#ph-paso').addEventListener('click', () => manda({ t: 'paso' }));
+  $('#ph-pistab').addEventListener('click', () => manda({ t: 'pista' }));
+
+  function destello(m) {
+    const el = document.createElement('div');
+    const tipo = m.res === 'tiempo' ? 'fallo' : m.res;
+    el.className = 'ph-flash ' + tipo;
+    el.innerHTML = `<div>${m.letra ? `<div class="chip big" style="margin:0 auto 1rem;--c:#1d1a14">${m.letra}</div>` : ''}
+      <h2>${m.res === 'acierto' ? '¡Acierto!' : m.res === 'fallo' ? '¡Fallo!' : m.res === 'paso' ? '¡Paso!' : '¡Tiempo!'}</h2>
+      ${m.texto ? `<p>«${esc(m.texto)}»</p>` : ''}${m.correcta ? `<p>Era: <b>${esc(m.correcta)}</b></p>` : ''}</div>`;
+    document.body.appendChild(el);
+    try { navigator.vibrate && navigator.vibrate(m.res === 'acierto' ? 80 : [120, 60, 120]); } catch (e) {}
+    $('#ph-final').value = ''; $('#ph-sug').value = '';
+    setTimeout(() => el.remove(), m.res === 'fallo' ? 2400 : 1400);
+    el.addEventListener('click', () => el.remove());
+  }
+
+  conecta();
+}
+</script>
+</body>
+</html>
