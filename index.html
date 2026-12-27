@@ -100,6 +100,8 @@ label.f{display:block;font-weight:700;font-size:.78rem;letter-spacing:.12em;text
   box-shadow:0 .5cqw 1cqw rgba(0,0,0,.55),inset 0 0 0 .25cqw rgba(0,0,0,.3);
   font:800 3.9cqw/1 Outfit;color:#fff;text-shadow:0 .2cqw .4cqw rgba(0,0,0,.6);transition:transform .35s,--c .3s}
 .chip.acierto{--c:var(--ok)} .chip.fallo{--c:var(--bad)} .chip.pasada{--c:var(--pass)}
+.chip.eq0{--c:#e0304f} .chip.eq1{--c:#2378d4}
+.rosco .chip.fallo{--c:#11130f;color:#8d938c;text-decoration:line-through;filter:brightness(.7)}
 .chip.actual{--c:#c9971f;z-index:2;transform:translate(-50%,-50%) scale(1.28);animation:glow 1.2s ease-in-out infinite}
 @keyframes glow{0%,100%{box-shadow:0 0 0 .4cqw rgba(255,220,120,.45),0 0 3cqw rgba(255,210,90,.7)}50%{box-shadow:0 0 0 .9cqw rgba(255,220,120,.12),0 0 6cqw rgba(255,210,90,1)}}
 .chip.big{position:relative;transform:none;width:110px;font-size:50px;box-shadow:0 8px 20px rgba(0,0,0,.5);animation:none}
@@ -177,15 +179,19 @@ label.f{display:block;font-weight:700;font-size:.78rem;letter-spacing:.12em;text
 .lider-info{font-size:.88rem;color:var(--muted);margin-top:.7rem}
 
 /* ---------- Mesa de juego ---------- */
-.mesa{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,1.08fr) minmax(0,1fr);gap:1.6rem;align-items:center;padding:1.2rem 1.6rem;min-height:calc(100vh - 66px)}
-.lado{transition:opacity .45s,transform .45s,filter .45s}
-.lado .rosco{max-width:min(100%,72vh)}
-.lado.inactivo{opacity:.42;transform:scale(.9);filter:saturate(.5)}
-.lado-head{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-bottom:.8rem}
-.lado-head h2{font:900 clamp(1.3rem,2.1vw,2rem) 'Playfair Display'}
-.lado-head .suit{font-size:1.8rem}
-.lado.activo .lado-head h2{color:#fff;text-shadow:0 0 18px var(--team)}
-.lado.activo .rosco .ring{box-shadow:inset 0 0 0 .6cqw var(--gold),inset 0 0 0 1.3cqw rgba(0,0,0,.25),inset 0 0 7cqw rgba(0,0,0,.65),0 0 0 .8cqw color-mix(in srgb,var(--team) 55%,transparent),0 0 8cqw color-mix(in srgb,var(--team) 45%,transparent)}
+.mesa{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2.2rem;align-items:center;padding:1.2rem 2rem;min-height:calc(100vh - 66px);max-width:1700px;margin:0 auto}
+.mesa .rosco{max-width:min(100%,84vh)}
+.mesa .rosco .ring{box-shadow:inset 0 0 0 .6cqw var(--gold),inset 0 0 0 1.3cqw rgba(0,0,0,.25),inset 0 0 7cqw rgba(0,0,0,.65),0 0 0 .8cqw color-mix(in srgb,var(--team) 55%,transparent),0 0 8cqw color-mix(in srgb,var(--team) 45%,transparent)}
+.centro-eq{font:900 5cqw/1.1 'Playfair Display',serif;max-width:52cqw;overflow-wrap:anywhere}
+.equipos{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.eq-card{padding:.9rem 1.1rem;border-top:4px solid var(--team);transition:opacity .35s,box-shadow .35s}
+.eq-card.inactivo{opacity:.55}
+.eq-card.activo{box-shadow:0 0 0 2px var(--team),0 0 34px color-mix(in srgb,var(--team) 45%,transparent)}
+.eq-card-h{display:flex;align-items:center;gap:.5rem}
+.eq-card-h h2{font:900 1.3rem 'Playfair Display';flex:1;min-width:0;overflow-wrap:anywhere}
+.eq-card-h .suit{font-size:1.4rem}
+.eq-card-b{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap;font:800 1.35rem Outfit;margin-top:.35rem}
+.eq-card .reloj{font-size:2.3rem}
 .conn{font-size:.8rem;color:var(--muted);background:rgba(0,0,0,.3);border-radius:99px;padding:.2rem .6rem}
 .centro-col{display:flex;flex-direction:column;gap:1rem}
 .carta{background:linear-gradient(170deg,#fffbf1,#f1e5c8);color:#1d1a14;border-radius:22px;padding:1.6rem 1.7rem 1.5rem;position:relative;
@@ -238,7 +244,8 @@ label.f{display:block;font-weight:700;font-size:.78rem;letter-spacing:.12em;text
 .fin-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-bottom:1.6rem}
 .fin-eq{border-top:4px solid var(--team)}
 .fin-eq h2{font:900 1.8rem 'Playfair Display';margin-bottom:1rem}
-.fin-eq .rosco{max-width:420px}
+.fin-rosco{max-width:520px;margin:0 auto 1.6rem}
+.fin-eq .big-score{font-size:5rem} .fin-eq .sub-score{font-size:1.1rem}
 .fin-eq.win{box-shadow:0 0 0 3px var(--gold),0 0 60px rgba(227,179,76,.45)}
 .big-score{font:900 18cqw/1 'Playfair Display';color:#fff}
 .sub-score{font:700 4cqw Outfit;color:var(--muted)}
@@ -299,8 +306,8 @@ body.phone{background-attachment:scroll}
 .lead-note{background:rgba(227,179,76,.15);border:1px solid var(--gold);border-radius:14px;padding:.7rem 1rem;font-weight:600}
 
 @media (max-width:1050px){
-  .mesa{grid-template-columns:1fr 1fr;gap:1rem}
-  .centro-col{grid-column:1/-1;order:-1}
+  .mesa{grid-template-columns:1fr;gap:1.2rem}
+  .centro-col{order:-1}
   .rosco-ed{grid-template-columns:1fr}
 }
 @media (max-width:720px){
@@ -332,7 +339,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const norm = s => String(s || '').toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD')
   .replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'ñ').replace(/[^a-z0-9ñ]/g, '');
 const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-const cuenta = (e, est) => e.letras.filter(l => e.estados[l] === est).length;
+// Estado de cada letra: pendiente | pasada | eq0 / eq1 (la acertó ese equipo) | fallo (cerrada sin acertar)
+const aciertosDe = (g, i) => g.letras.filter(l => g.estados[l] === 'eq' + i).length;
 
 function toast(msg, tipo = '') {
   const el = document.createElement('div');
@@ -376,35 +384,53 @@ else initHost();
    PRESENTADOR
    ========================================================= */
 function initHost() {
-const K_CFG = 'rr_config_v1', K_GAME = 'rr_partida_v1', K_SALA = 'rr_sala_v1';
+const K_CFG = 'rr_config_v2', K_CFG_V1 = 'rr_config_v1', K_GAME = 'rr_partida_v2', K_SALA = 'rr_sala_v1';
 
 function letraVacia(l) { return { letra: l, activa: true, tipo: 'empieza', pregunta: '', respuesta: '', pista: { tiene: false, texto: '', imagen: '' } }; }
 function configDefault() {
   return { tiempo: 180, empieza: 'azar', urlPublica: '',
     equipos: [{ nombre: 'Corazones', integrantes: [], lider: '' }, { nombre: 'Picas', integrantes: [], lider: '' }],
-    roscos: [LETRAS.map(letraVacia), LETRAS.map(letraVacia)] };
+    rosco: LETRAS.map(letraVacia) };
 }
 function arreglaCfg(c) {
   const d = configDefault();
   c.tiempo = Math.min(900, Math.max(30, +c.tiempo || 180));
-  c.empieza = c.empieza ?? 'azar'; c.urlPublica = c.urlPublica || '';
+  const txt = v => v === null || v === undefined || typeof v === 'object' ? '' : String(v);
+  c.empieza = ['0', '1'].includes(String(c.empieza)) ? String(c.empieza) : 'azar'; c.urlPublica = txt(c.urlPublica);
   c.equipos = [0, 1].map(i => Object.assign({}, d.equipos[i], (c.equipos || [])[i] || {}));
-  c.equipos.forEach(e => { if (!Array.isArray(e.integrantes)) e.integrantes = []; });
-  c.roscos = [0, 1].map(i => LETRAS.map(l => {
-    const q = ((c.roscos || [])[i] || []).find(x => x && x.letra === l);
-    const v = Object.assign(letraVacia(l), q || {});
-    v.pista = Object.assign({ tiene: false, texto: '', imagen: '' }, v.pista || {});
+  c.equipos.forEach((e, i) => { e.nombre = txt(e.nombre) || d.equipos[i].nombre; e.lider = txt(e.lider); e.integrantes = (Array.isArray(e.integrantes) ? e.integrantes : []).map(txt).filter(Boolean); });
+  // Las configuraciones antiguas tenían dos roscos: se usa el primero y sus huecos se rellenan con el segundo
+  const completa = q => q && q.activa !== false && String(q.pregunta || '').trim() && String(q.respuesta || '').trim();
+  const fuentes = Array.isArray(c.rosco) ? [c.rosco] : Array.isArray(c.roscos) ? c.roscos.filter(Array.isArray) : [];
+  c.rosco = LETRAS.map(l => {
+    const qs = fuentes.map(R => R.find(x => x && x.letra === l)).filter(Boolean);
+    const v = Object.assign(letraVacia(l), qs.find(completa) || qs[0] || {});
+    v.activa = v.activa !== false; v.tipo = v.tipo === 'contiene' ? 'contiene' : 'empieza';
+    v.pregunta = txt(v.pregunta); v.respuesta = txt(v.respuesta);
+    const pi = v.pista || {};
+    v.pista = { tiene: !!pi.tiene, texto: txt(pi.texto), imagen: txt(pi.imagen) };
     return v;
-  }));
+  });
+  delete c.roscos;
   return c;
 }
-function cargaCfg() { try { const c = JSON.parse(localStorage.getItem(K_CFG)); if (c) return arreglaCfg(c); } catch (e) {} return configDefault(); }
+// Evita que un JSON cualquiera se acepte como configuración y borre las preguntas
+function esConfig(c) {
+  const R = c && (Array.isArray(c.rosco) ? [c.rosco] : c.roscos);
+  return Array.isArray(R) && R.some(x => Array.isArray(x) && x.some(q => q && LETRAS.includes(q.letra)));
+}
+function cargaCfg() { try { const c = JSON.parse(localStorage.getItem(K_CFG) || localStorage.getItem(K_CFG_V1)); if (c) return arreglaCfg(c); } catch (e) {} return configDefault(); }
 let tGuardar;
 function guardaCfg() {
   clearTimeout(tGuardar);
   tGuardar = setTimeout(() => {
-    try { localStorage.setItem(K_CFG, JSON.stringify(cfg)); }
-    catch (e) { toast('⚠ No queda espacio para guardar. Usa fotos más pequeñas o enlaces (URL).', 'bad'); }
+    const datos = JSON.stringify(cfg);
+    try { localStorage.setItem(K_CFG, datos); return; } catch (e) {}
+    // Sin espacio: se libera la copia de la versión antigua (dos roscos) y se reintenta
+    const vieja = localStorage.getItem(K_CFG_V1);
+    if (vieja) localStorage.removeItem(K_CFG_V1);
+    try { localStorage.setItem(K_CFG, datos); }
+    catch (e) { if (vieja) { try { localStorage.setItem(K_CFG_V1, vieja); } catch (e2) {} } toast('⚠ No queda espacio para guardar. Usa fotos más pequeñas o enlaces (URL).', 'bad'); }
   }, 250);
 }
 function guardaPartida() { try { game ? localStorage.setItem(K_GAME, JSON.stringify(game)) : localStorage.removeItem(K_GAME); } catch (e) {} }
@@ -412,16 +438,29 @@ function guardaPartida() { try { game ? localStorage.setItem(K_GAME, JSON.string
 let cfg = cargaCfg();
 let game = null;
 try { game = JSON.parse(localStorage.getItem(K_GAME)); } catch (e) {}
-if (game) { game.corriendo = false; game.juzgando = null; }
-const ui = { vista: game ? (game.fase === 'fin' ? 'fin' : 'juego') : 'config', tab: 'equipos', sel: [0, 0], verSol: false };
+let fotos = {}; // fotos subidas de la partida en curso; no se guardan con ella para no duplicar espacio
+if (game) { game.corriendo = false; game.juzgando = null; fijaPreguntas(game.preguntas); }
+const ui = { vista: game ? (game.fase === 'fin' ? 'fin' : 'juego') : 'config', tab: 'equipos', sel: 0, verSol: false };
 const jugadores = new Map(); // peerId -> {conn, equipo, nombre}
 let peer = null, salaId = null, peerListo = false, intentosId = 0, errorPeer = '';
 
 /* ---------- utilidades de partida ---------- */
-const preguntaDe = (eq, l) => { const e = game.equipos[eq]; l = l || e.letras[e.pos]; return cfg.roscos[eq].find(q => q.letra === l) || letraVacia(l); };
+// La partida juega con una copia de las preguntas: editar el rosco no cambia la partida en curso
+function fijaPreguntas(previas) {
+  fotos = {};
+  const esFoto = q => q.pista.imagen.startsWith('data:');
+  cfg.rosco.forEach(q => { if (esFoto(q)) fotos[q.letra] = q.pista.imagen; });
+  game.preguntas = previas || cfg.rosco.filter(q => game.letras.includes(q.letra)).map(q =>
+    ({ ...q, pista: { ...q.pista, imagen: esFoto(q) ? '' : q.pista.imagen, foto: esFoto(q) } }));
+}
+function preguntaDe(l) {
+  l = l || game.letras[game.pos];
+  const q = game.preguntas.find(x => x.letra === l) || letraVacia(l);
+  return q.pista.foto ? { ...q, pista: { ...q.pista, imagen: fotos[l] || '' } } : q;
+}
 const esLider = (eq, nombre) => { const L = cfg.equipos[eq].lider; return !L || norm(L) === norm(nombre); };
 const tienePista = q => q.pista && q.pista.tiene && (q.pista.texto || q.pista.imagen);
-const comprueba = (eq, texto) => { const t = norm(texto); return !!t && preguntaDe(eq).respuesta.split('/').some(r => norm(r) === t); };
+const comprueba = texto => { const t = norm(texto); return !!t && preguntaDe().respuesta.split('/').some(r => norm(r) === t); };
 const lista = q => !!(q.activa && q.pregunta.trim() && q.respuesta.trim());
 
 /* ---------- render principal ---------- */
@@ -437,7 +476,9 @@ function render() {
 }
 function ir(v) {
   if (v === 'juego' && game && game.fase === 'fin') v = 'fin';
-  ui.vista = v; render(); scrollTo(0, 0);
+  ui.vista = v;
+  if (v !== 'juego' && game && game.corriendo) { pausar(); toast('⏸ Partida en pausa'); }
+  render(); scrollTo(0, 0);
 }
 function topbarHTML() {
   const on = v => ui.vista === v || (v === 'juego' && ui.vista === 'fin') ? 'on' : '';
@@ -452,15 +493,15 @@ function topbarHTML() {
 
 /* ---------- CONFIGURACIÓN ---------- */
 function configHTML() {
-  const tabs = [['equipos', '👥 Equipos y tiempo'], ['r0', `<span class="suit t0">♥</span> Rosco de ${esc(cfg.equipos[0].nombre)}`],
-    ['r1', `<span class="suit t1">♠</span> Rosco de ${esc(cfg.equipos[1].nombre)}`], ['archivo', '💾 Guardar / cargar']];
+  const tabs = [['equipos', '👥 Equipos y tiempo'], ['rosco', '🎯 Rosco'], ['archivo', '💾 Guardar / cargar']];
   let c = '';
   if (ui.tab === 'equipos') c = cfgEquiposHTML();
-  else if (ui.tab === 'r0' || ui.tab === 'r1') c = cfgRoscoHTML(+ui.tab[1]);
+  else if (ui.tab === 'rosco') c = cfgRoscoHTML();
   else c = cfgArchivoHTML();
   return `<div class="wrap">
     <h1 class="titulo">Prepara la mesa</h1>
     <p class="hint">Todo se guarda solo en este navegador. Cuando esté listo, pasa a <b>Sala y QR</b> para que entren los jugadores.</p>
+    ${game && game.fase === 'juego' ? '<div class="aviso">⏸ Hay una partida en curso. Los cambios en las preguntas y en el tiempo se aplicarán en la próxima.</div>' : ''}
     <div class="cfg-tabs">${tabs.map(([k, t]) => `<button data-act="tab" data-tab="${k}" class="${ui.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>
     ${c}
   </div>`;
@@ -490,44 +531,44 @@ function cfgEquiposHTML() {
     <div class="panel"><label class="f" style="margin-top:0">🎲 ¿Quién empieza?</label>
       <div class="seg">${[['azar', 'Al azar'], ['0', '♥ ' + esc(cfg.equipos[0].nombre)], ['1', '♠ ' + esc(cfg.equipos[1].nombre)]].map(([v, t]) =>
         `<button data-act="empieza" data-v="${v}" class="${String(cfg.empieza) === v ? 'on' : ''}">${t}</button>`).join('')}</div>
-      <p class="hint" style="margin-top:1rem"><b>Cómo se juega:</b> cada equipo tiene su rosco. Si aciertan, siguen; si fallan o pasan, el turno salta al otro equipo. Gana quien más acierte (si empatan, quien menos falle).</p>
+      <p class="hint" style="margin-top:1rem"><b>Cómo se juega:</b> hay un único rosco para los dos equipos. Si aciertan, siguen; si fallan o pasan, el otro equipo juega esa misma letra. Gana quien más acierte (si empatan, quien menos falle).</p>
     </div>
   </div>`;
 }
-function cfgRoscoHTML(eq) {
-  const R = cfg.roscos[eq], i = ui.sel[eq], q = R[i];
+function cfgRoscoHTML() {
+  const R = cfg.rosco, i = ui.sel, q = R[i];
   const listas = R.filter(lista).length, activas = R.filter(x => x.activa).length;
-  return `<div class="rosco-ed t${eq}">
+  return `<div class="rosco-ed">
     <aside class="panel">
-      <div class="lgrid">${R.map((x, j) => `<button class="lchip ${lchipCls(x)} ${j === i ? 'sel' : ''}" data-act="letra" data-eq="${eq}" data-i="${j}" id="lc${eq}-${j}">${x.letra}</button>`).join('')}</div>
+      <div class="lgrid">${R.map((x, j) => `<button class="lchip ${lchipCls(x)} ${j === i ? 'sel' : ''}" data-act="letra" data-i="${j}" id="lc${j}">${x.letra}</button>`).join('')}</div>
       <div class="progreso"><i style="width:${activas ? listas / activas * 100 : 0}%"></i></div>
-      <p class="hint" id="prog${eq}"><b class="gold">${listas}</b> de ${activas} letras listas · solo se juegan las que tienen pregunta y respuesta.</p>
-      <div class="row" style="margin-top:.8rem"><button class="btn ghost sm" data-act="copiar" data-eq="${eq}">⇆ Copiar del otro rosco</button><button class="btn ghost sm" data-act="vaciar" data-eq="${eq}">🗑 Vaciar</button></div>
+      <p class="hint" id="prog"><b class="gold">${listas}</b> de ${activas} letras listas · solo se juegan las que tienen pregunta y respuesta.</p>
+      <div class="row" style="margin-top:.8rem"><button class="btn ghost sm" data-act="vaciar">🗑 Vaciar</button></div>
     </aside>
     <div class="panel">
-      <div class="ed-head"><div class="chip big">${q.letra}</div><div><p class="kicker" style="margin:0">Rosco ${SUITS[eq]} ${esc(cfg.equipos[eq].nombre)}</p><h2>Letra ${q.letra}</h2></div>
-        <button class="switch ${q.activa ? 'on' : ''}" data-act="activa" data-eq="${eq}"><i></i>${q.activa ? 'En el rosco' : 'Letra desactivada'}</button></div>
+      <div class="ed-head"><div class="chip big">${q.letra}</div><div><p class="kicker" style="margin:0">Rosco</p><h2>Letra ${q.letra}</h2></div>
+        <button class="switch ${q.activa ? 'on' : ''}" data-act="activa"><i></i>${q.activa ? 'En el rosco' : 'Letra desactivada'}</button></div>
       <div class="${q.activa ? '' : 'disabled-ed'}">
         <label class="f">La respuesta…</label>
-        <div class="seg"><button data-act="tipo" data-eq="${eq}" data-v="empieza" class="${q.tipo === 'empieza' ? 'on' : ''}">Empieza por ${q.letra}</button><button data-act="tipo" data-eq="${eq}" data-v="contiene" class="${q.tipo === 'contiene' ? 'on' : ''}">Contiene la ${q.letra}</button></div>
+        <div class="seg"><button data-act="tipo" data-v="empieza" class="${q.tipo === 'empieza' ? 'on' : ''}">Empieza por ${q.letra}</button><button data-act="tipo" data-v="contiene" class="${q.tipo === 'contiene' ? 'on' : ''}">Contiene la ${q.letra}</button></div>
         <label class="f">Pregunta / definición</label>
-        <textarea data-k="q-pregunta" data-eq="${eq}" placeholder="Ej.: Juego de casino con una rueda giratoria y una bola">${esc(q.pregunta)}</textarea>
+        <textarea data-k="q-pregunta" placeholder="Ej.: Juego de casino con una rueda giratoria y una bola">${esc(q.pregunta)}</textarea>
         <label class="f">Respuesta correcta</label>
-        <input data-k="q-respuesta" data-eq="${eq}" value="${esc(q.respuesta)}" placeholder="Ej.: Ruleta">
-        <div class="warn" id="warn${eq}">${avisoLetra(q)}</div>
+        <input data-k="q-respuesta" value="${esc(q.respuesta)}" placeholder="Ej.: Ruleta">
+        <div class="warn" id="warn">${avisoLetra(q)}</div>
         <p class="hint" style="margin:.2rem 0 0">Si vale más de una, sepáralas con <b>/</b> (ej.: <i>Bacará / Baccarat</i>). No importan mayúsculas ni tildes.</p>
         <div class="pista-box">
-          <button class="switch ${q.pista.tiene ? 'on' : ''}" data-act="pista-on" data-eq="${eq}"><i></i>💡 ¿Tiene pista?</button>
+          <button class="switch ${q.pista.tiene ? 'on' : ''}" data-act="pista-on"><i></i>💡 ¿Tiene pista?</button>
           ${q.pista.tiene ? `
             <label class="f">Texto de la pista (opcional)</label>
-            <input data-k="q-pista-texto" data-eq="${eq}" value="${esc(q.pista.texto)}" placeholder="Ej.: Gira y gira… ¡hagan juego!">
+            <input data-k="q-pista-texto" value="${esc(q.pista.texto)}" placeholder="Ej.: Gira y gira… ¡hagan juego!">
             <label class="f">Foto de la pista (opcional)</label>
-            <div class="row"><button class="btn ghost sm" data-act="img-subir" data-eq="${eq}">📷 Subir foto</button>
-              <input data-k="q-pista-url" data-eq="${eq}" value="${q.pista.imagen.startsWith('data:') ? '' : esc(q.pista.imagen)}" placeholder="…o pega la URL de una imagen" style="flex:1;min-width:200px"></div>
-            <div class="img-prev" id="imgprev${eq}">${q.pista.imagen ? `<img src="${esc(q.pista.imagen)}" alt="pista"><button class="btn bad sm" data-act="img-quitar" data-eq="${eq}">Quitar foto</button>` : ''}</div>` : ''}
+            <div class="row"><button class="btn ghost sm" data-act="img-subir">📷 Subir foto</button>
+              <input data-k="q-pista-url" value="${q.pista.imagen.startsWith('data:') ? '' : esc(q.pista.imagen)}" placeholder="…o pega la URL de una imagen" style="flex:1;min-width:200px"></div>
+            <div class="img-prev" id="imgprev">${q.pista.imagen ? `<img src="${esc(q.pista.imagen)}" alt="pista"><button class="btn bad sm" data-act="img-quitar">Quitar foto</button>` : ''}</div>` : ''}
         </div>
       </div>
-      <div class="ed-foot"><button class="btn ghost" data-act="mover" data-eq="${eq}" data-d="-1">← ${R[(i + 26) % 27].letra}</button><button class="btn" data-act="mover" data-eq="${eq}" data-d="1">Siguiente: ${R[(i + 1) % 27].letra} →</button></div>
+      <div class="ed-foot"><button class="btn ghost" data-act="mover" data-d="-1">← ${R[(i + 26) % 27].letra}</button><button class="btn" data-act="mover" data-d="1">Siguiente: ${R[(i + 1) % 27].letra} →</button></div>
     </div>
   </div>`;
 }
@@ -545,8 +586,8 @@ function cfgArchivoHTML() {
       <p class="hint">Descarga toda la configuración (equipos, tiempo, preguntas y fotos) en un archivo. Así puedes llevarla a otro ordenador o guardar varias partidas.</p>
       <div class="row"><button class="btn" data-act="exportar">⬇ Descargar configuración</button><button class="btn ghost" data-act="importar">⬆ Cargar archivo</button></div></div>
     <div class="panel"><h3 class="gold">🃏 Preguntas de ejemplo</h3>
-      <p class="hint">Rellena los dos roscos con preguntas temáticas de casino para probar el juego. Sustituye las preguntas actuales.</p>
-      <div class="row"><button class="btn ghost" data-act="ejemplo">Cargar ejemplo</button><button class="btn bad sm" data-act="borrar-todo">Borrar todo</button></div></div>
+      <p class="hint">Rellena el rosco con preguntas temáticas de casino para probar el juego. Hay dos juegos distintos. Sustituye las preguntas actuales.</p>
+      <div class="row"><button class="btn ghost" data-act="ejemplo" data-n="0">Cargar ejemplo 1</button><button class="btn ghost" data-act="ejemplo" data-n="1">Cargar ejemplo 2</button><button class="btn bad sm" data-act="borrar-todo">Borrar todo</button></div></div>
   </div>`;
 }
 
@@ -554,7 +595,7 @@ function cfgArchivoHTML() {
 function baseURL() { return cfg.urlPublica || location.href.split(/[?#]/)[0]; }
 function urlEquipo(i) { return baseURL() + '?sala=' + encodeURIComponent(salaId) + '&equipo=' + i; }
 function salaHTML() {
-  const faltan = [0, 1].map(i => cfg.roscos[i].filter(lista).length);
+  const listas = cfg.rosco.filter(lista).length;
   const enJuego = game && game.fase === 'juego';
   return `<div class="wrap">
     <h1 class="titulo">¡Hagan juego! Que entren los jugadores</h1>
@@ -571,7 +612,7 @@ function salaHTML() {
     <div class="panel sala-pie">
       <label class="f" style="margin-top:0">Dirección pública del juego (la que abren los QR)</label>
       <input data-k="urlpub" value="${esc(baseURL())}">
-      ${faltan.some(n => n === 0) ? `<div class="aviso">⚠ Algún rosco no tiene preguntas listas. Ve a <b>Configurar</b> o carga el ejemplo.</div>` : `<p class="hint">Rosco ♥: <b>${faltan[0]}</b> letras · Rosco ♠: <b>${faltan[1]}</b> letras · ${fmt(cfg.tiempo)} por equipo</p>`}
+      ${!listas ? `<div class="aviso">⚠ El rosco no tiene preguntas listas. Ve a <b>Configurar</b> o carga el ejemplo.</div>` : `<p class="hint">Rosco: <b>${listas}</b> letras · ${fmt(cfg.tiempo)} por equipo</p>`}
       <div class="acciones">${enJuego
         ? `<button class="btn ghost" data-act="nueva">🔄 Empezar de cero</button><button class="btn lg" data-go="juego">Volver a la partida ▶</button>`
         : `<span class="hint">Se puede jugar también sin móviles: el presentador marca acierto / fallo / paso.</span><button class="btn lg" data-act="empezar">🎲 Empezar partida</button>`}</div>
@@ -602,40 +643,59 @@ function pintaJugadores() {
 
 /* ---------- PARTIDA ---------- */
 function nuevaPartida() {
-  const equipos = [0, 1].map(i => {
-    const letras = cfg.roscos[i].filter(lista).map(q => q.letra);
-    return { letras, estados: Object.fromEntries(letras.map(l => [l, 'pendiente'])), pos: 0, restante: cfg.tiempo, terminado: !letras.length, respuestas: {} };
-  });
+  const letras = cfg.rosco.filter(lista).map(q => q.letra);
   const turno = cfg.empieza === 'azar' ? (Math.random() < .5 ? 0 : 1) : +cfg.empieza;
-  game = { fase: 'juego', turno, corriendo: false, juzgando: null, equipos, sug: [[], []], pistaVisible: false };
+  game = { fase: 'juego', turno, sorteo: cfg.empieza === 'azar', corriendo: false, juzgando: null,
+    letras, estados: Object.fromEntries(letras.map(l => [l, 'pendiente'])), pos: 0,
+    intentos: [],  // equipos que ya han jugado la letra actual en esta visita: { eq, res }
+    dichos: {},    // letra -> [{ eq, texto }]
+    equipos: [0, 1].map(() => ({ restante: cfg.tiempo, fallos: 0, terminado: false })),
+    sug: [[], []], pistaVisible: false, tiempo: cfg.tiempo };
+  fijaPreguntas();
   ui.verSol = false;
   guardaPartida();
   toast(`🎲 Empieza ${SUITS[turno]} ${cfg.equipos[turno].nombre}`);
 }
+const puedeRebotar = () => { const o = 1 - game.turno; return !game.equipos[o].terminado && !game.intentos.some(x => x.eq === o); };
+const porJugar = () => game.letras.filter(l => ['pendiente', 'pasada'].includes(game.estados[l])).length;
 function juegoHTML() {
-  return `<div class="mesa">${ladoHTML(0)}<div class="centro-col">${centroHTML()}</div>${ladoHTML(1)}</div>${game.juzgando ? juzgarHTML() : ''}`;
+  const t = game.turno, s = Math.ceil(game.equipos[t].restante);
+  return `<div class="mesa t${t}">
+    <div>${roscoHTML(game.letras, game.estados, game.pos,
+      `<div class="centro-eq"><span class="suit">${SUITS[t]}</span> ${esc(cfg.equipos[t].nombre)}</div>
+       <div class="reloj ${s <= 10 && game.corriendo ? 'low' : ''}" data-reloj="${t}">${fmt(s)}</div>
+       <div class="sub-score">${porJugar()} por jugar</div>`)}</div>
+    <div class="centro-col"><div class="equipos">${equipoHTML(0)}${equipoHTML(1)}</div>${centroHTML()}</div>
+  </div>${game.juzgando ? juzgarHTML() : ''}`;
 }
-function ladoHTML(i) {
-  const e = game.equipos[i];
+function equipoHTML(i) {
+  const e = game.equipos[i], s = Math.ceil(e.restante);
   const n = [...jugadores.values()].filter(j => j.equipo === i).length;
-  const s = Math.ceil(e.restante);
-  return `<section class="lado t${i} ${game.turno === i ? 'activo' : 'inactivo'}">
-    <div class="lado-head"><span class="suit">${SUITS[i]}</span><h2>${esc(cfg.equipos[i].nombre)}</h2><span class="conn" id="conn${i}">📱 ${n}</span></div>
-    ${roscoHTML(e.letras, e.estados, e.terminado ? -1 : e.pos,
-      `<div class="reloj ${s <= 10 && game.turno === i && game.corriendo ? 'low' : ''}" id="reloj${i}">${fmt(s)}</div>
-       <div class="marcador"><span class="okc">✓ ${cuenta(e, 'acierto')}</span><span class="badc">✗ ${cuenta(e, 'fallo')}</span></div>
-       ${e.terminado ? '<div class="fin-tag">TERMINADO</div>' : ''}`)}
+  return `<section class="panel eq-card t${i} ${game.turno === i ? 'activo' : 'inactivo'}">
+    <div class="eq-card-h"><span class="suit">${SUITS[i]}</span><h2>${esc(cfg.equipos[i].nombre)}</h2><span class="conn" id="conn${i}">📱 ${n}</span></div>
+    <div class="eq-card-b"><span class="reloj ${s <= 10 && game.turno === i && game.corriendo ? 'low' : ''}" data-reloj="${i}">${fmt(s)}</span>
+      <span><span class="okc">✓ ${aciertosDe(game, i)}</span> &nbsp;<span class="badc">✗ ${e.fallos}</span></span></div>
   </section>`;
 }
+const sugHTML = s => `<span class="sug"><b>${esc(s.autor)}</b>${esc(s.texto)}</span>`;
+// Añade solo la sugerencia nueva: volver a pintar todo repetiría la animación de la carta
+function pintaSugerencia(s) {
+  const box = $('.sugs-list'); if (!box) return;
+  const vacio = $('.hint', box); if (vacio) vacio.remove();
+  box.insertAdjacentHTML('beforeend', sugHTML(s));
+  while (box.children.length > 40) box.firstElementChild.remove();
+  box.scrollTop = box.scrollHeight;
+}
 function centroHTML() {
-  const t = game.turno, e = game.equipos[t], eq = cfg.equipos[t], q = preguntaDe(t);
-  const otroTerminado = game.equipos[1 - t].terminado;
+  const t = game.turno, e = game.equipos[t], eq = cfg.equipos[t], q = preguntaDe();
+  const rebote = game.intentos.length > 0;
   let cuerpo;
   if (!game.corriendo && !game.juzgando) {
-    const empezado = e.letras.some(l => e.estados[l] !== 'pendiente') || e.restante < cfg.tiempo;
+    const empezado = game.equipos.some(x => x.restante < (game.tiempo || cfg.tiempo)) || rebote || game.letras.some(l => game.estados[l] !== 'pendiente');
+    const kicker = !empezado ? (game.sorteo ? '🎲 Sorteo: empieza' : 'Empieza') : rebote ? '↩ Rebote: misma letra para' : game.equipos[1 - t].terminado ? 'Sigue jugando' : 'Turno de';
     cuerpo = `<div class="turno-card t${t}"><div class="suit-xl">${SUITS[t]}</div>
-      <p class="kicker">${otroTerminado && empezado ? 'Sigue jugando' : 'Turno de'}</p><h2>${esc(eq.nombre)}</h2>
-      <p class="hint">Letra <b class="gold">${q.letra}</b> · quedan ${fmt(e.restante)} · ${e.letras.filter(l => ['pendiente', 'pasada'].includes(e.estados[l])).length} letras por jugar</p>
+      <p class="kicker">${kicker}</p><h2>${esc(eq.nombre)}</h2>
+      <p class="hint">Letra <b class="gold">${q.letra}</b> · quedan ${fmt(e.restante)} · ${porJugar()} letras por jugar</p>
       <button class="btn lg" data-act="iniciar">▶ ${empezado ? '¡Seguimos!' : '¡A jugar!'} <kbd>Espacio</kbd></button></div>`;
   } else {
     cuerpo = `<div class="carta t${t}" data-l="${q.letra}" data-s="${SUITS[t]}">
@@ -644,7 +704,7 @@ function centroHTML() {
         ${game.pistaVisible && tienePista(q) ? `<div class="pista">💡 ${esc(q.pista.texto)}${q.pista.imagen ? `<img src="${esc(q.pista.imagen)}" alt="Pista">` : ''}</div>` : ''}
       </div>
       <div class="panel sugs t${t}"><div class="sugs-h">💬 Sugerencias desde los móviles <span>👑 ${esc(eq.lider) || 'cualquiera'} decide</span></div>
-        <div class="sugs-list">${game.sug[t].length ? game.sug[t].map(s => `<span class="sug"><b>${esc(s.autor)}</b>${esc(s.texto)}</span>`).join('') : '<span class="hint">Aquí aparecerán las respuestas que escriban los jugadores…</span>'}</div></div>`;
+        <div class="sugs-list">${game.sug[t].length ? game.sug[t].map(sugHTML).join('') : '<span class="hint">Aquí aparecerán las respuestas que escriban los jugadores…</span>'}</div></div>`;
   }
   const dis = game.corriendo ? '' : 'disabled';
   return cuerpo + `<div class="controles">
@@ -654,15 +714,32 @@ function centroHTML() {
     <button class="btn ghost" data-act="pista" ${game.corriendo && tienePista(q) && !game.pistaVisible ? '' : 'disabled'}>💡 Pista <kbd>P</kbd></button>
     <button class="btn ghost" data-act="pausa" ${dis}>⏸ Pausa</button>
   </div>
-  <div class="leyenda"><span style="--c:var(--ok)">Acierto</span><span style="--c:var(--bad)">Fallo</span><span style="--c:var(--pass)">Pasada</span><span style="--c:#c9971f">Turno actual</span></div>`;
+  <div class="leyenda"><span style="--c:#e0304f">Acierto ♥</span><span style="--c:#2378d4">Acierto ♠</span><span style="--c:#11130f">Nadie la acertó</span><span style="--c:var(--pass)">Pasada</span><span style="--c:#c9971f">Letra actual</span></div>`;
+}
+function distancia(a, b) {
+  let f = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const g = [i];
+    for (let j = 1; j <= b.length; j++) g[j] = Math.min(f[j] + 1, g[j - 1] + 1, f[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    f = g;
+  }
+  return f[b.length];
+}
+// Si aún puede haber rebote no se enseña la respuesta: el otro equipo la vería en la pantalla
+function parecido(texto, respuesta) {
+  const t = norm(texto), alts = respuesta.split('/').map(norm).filter(Boolean);
+  const casi = alts.map(r => ({ r, d: distancia(t, r) })).filter(x => x.d <= 2 && x.d < x.r.length / 2).sort((a, b) => a.d - b.d)[0];
+  return casi ? `🔎 Se parece mucho a la correcta: ${casi.d === 1 ? 'cambia 1 letra' : `cambian ${casi.d} letras`}.` : '🔎 No se parece a la respuesta correcta.';
 }
 function juzgarHTML() {
-  const t = game.turno, q = preguntaDe(t);
+  const t = game.turno, q = preguntaDe(), oculta = puedeRebotar() && !game.juzgando.ver;
   return `<div class="modal-bg"><div class="modal panel t${t}">
     <p class="kicker">${SUITS[t]} ${esc(cfg.equipos[t].nombre)} responde (letra ${q.letra})</p>
     <div class="resp-grande">«${esc(game.juzgando.texto)}»</div>
-    <p>La respuesta correcta es <b class="gold">${esc(q.respuesta)}</b></p>
-    <p class="hint">No coincide exactamente. ¿Se da por buena?</p>
+    ${oculta ? `<p>${parecido(game.juzgando.texto, q.respuesta)}</p>
+      <p class="hint">No coincide exactamente. La respuesta está oculta porque, si es fallo, la letra pasa al otro equipo.</p>
+      <button class="btn ghost sm" data-act="j-ver">👁 Ver respuesta (la verán todos)</button>`
+    : `<p>La respuesta correcta es <b class="gold">${esc(q.respuesta)}</b></p><p class="hint">No coincide exactamente. ¿Se da por buena?</p>`}
     <div class="row"><button class="btn bad lg" data-act="j-fallo">✗ Es fallo <kbd>2</kbd></button><button class="btn ok lg" data-act="j-buena">✓ Dar por buena <kbd>1</kbd></button></div>
   </div></div>`;
 }
@@ -679,69 +756,84 @@ function marcar(res, texto) {
   if (!game || game.fase !== 'juego') return;
   const t = game.turno, e = game.equipos[t];
   if (e.terminado) return;
-  const veniaDeJuicio = !!game.juzgando;
-  const l = e.letras[e.pos], q = preguntaDe(t, l);
-  e.estados[l] = res === 'paso' ? 'pasada' : res;
-  if (texto) e.respuestas[l] = texto;
-  efecto(res, l, texto, q.respuesta);
-  aEquipo(t, { t: 'resultado', res, letra: l, texto: texto || '', correcta: res === 'fallo' ? q.respuesta : '' });
-  game.sug[t] = []; game.pistaVisible = false; game.juzgando = null;
-  avanzar(e);
-  if (res === 'acierto' && !e.terminado) { if (veniaDeJuicio) game.corriendo = true; }
-  else finTurno();
+  const l = game.letras[game.pos], q = preguntaDe(l);
+  if (texto) (game.dichos[l] = game.dichos[l] || []).push({ eq: t, texto });
+  if (res === 'fallo') e.fallos++;
+  const rebota = res !== 'acierto' && puedeRebotar();
+  // La respuesta solo se enseña cuando la letra queda cerrada
+  const correcta = cierraIntento(res) === 'fallo' ? q.respuesta : '';
+  const aviso = rebota ? `↩ Rebote para ${SUITS[1 - t]} ${cfg.equipos[1 - t].nombre}` : '';
+  efecto(res, l, texto, correcta, aviso);
+  aEquipo(t, { t: 'resultado', res, letra: l, texto: texto || '', correcta });
   refresca();
 }
-function avanzar(e) {
-  const n = e.letras.length;
-  for (let k = 1; k <= n; k++) {
-    const i = (e.pos + k) % n, s = e.estados[e.letras[i]];
-    if (s === 'pendiente' || s === 'pasada') { e.pos = i; return; }
+/* Cierra el intento del equipo en turno y decide quién sigue y con qué letra:
+   - acierto: la letra es suya y sigue jugando.
+   - fallo, paso o tiempo: el otro equipo juega la MISMA letra, si aún no la ha intentado en esta visita.
+   - si ya la han intentado los dos: con algún fallo la letra se cierra; si solo hubo pasos, vuelve en la siguiente vuelta.
+   Devuelve el estado en el que queda la letra. */
+function cierraIntento(res) {
+  const t = game.turno, o = 1 - t, l = game.letras[game.pos], rebota = res !== 'acierto' && puedeRebotar();
+  game.intentos.push({ eq: t, res });
+  game.sug = [[], []]; game.juzgando = null;
+  game.corriendo = res === 'acierto';
+  if (res !== 'acierto' && !game.equipos[o].terminado) game.turno = o;
+  if (!rebota) {
+    game.estados[l] = res === 'acierto' ? 'eq' + t : game.intentos.some(x => x.res === 'fallo') ? 'fallo' : 'pasada';
+    game.intentos = []; game.pistaVisible = false;
+    if (!avanzar()) terminar();
   }
-  e.terminado = true;
+  if (game.equipos.every(e => e.terminado)) terminar();
+  return game.estados[l];
 }
-function finTurno() {
-  game.corriendo = false;
-  const A = game.equipos, o = 1 - game.turno;
-  if (A[0].terminado && A[1].terminado) { terminar(); return; }
-  if (!A[o].terminado) game.turno = o;
+function avanzar() {
+  const n = game.letras.length;
+  for (let k = 1; k <= n; k++) {
+    const i = (game.pos + k) % n, s = game.estados[game.letras[i]];
+    if (s === 'pendiente' || s === 'pasada') { game.pos = i; return true; }
+  }
+  return false;
 }
 function terminar() {
+  if (game.fase === 'fin') return;
   game.fase = 'fin'; game.corriendo = false; ui.vista = 'fin';
   setTimeout(() => sonido('win'), 900);
 }
 function tiempoAgotado() {
-  const t = game.turno, e = game.equipos[t];
+  const t = game.turno, e = game.equipos[t], q = preguntaDe(), rebota = puedeRebotar();
   e.restante = 0; e.terminado = true;
-  game.sug[t] = []; game.pistaVisible = false; game.juzgando = null;
-  sonido('bad'); toast(`⏰ ¡Se acabó el tiempo de ${cfg.equipos[t].nombre}!`);
-  aEquipo(t, { t: 'resultado', res: 'tiempo', letra: '', texto: '', correcta: '' });
-  finTurno(); refresca();
+  const correcta = cierraIntento('tiempo') === 'fallo' ? q.respuesta : '';
+  efecto('tiempo', q.letra, '', correcta, rebota ? `↩ Rebote para ${SUITS[1 - t]} ${cfg.equipos[1 - t].nombre}` : '');
+  toast(`⏰ ¡Se acabó el tiempo de ${cfg.equipos[t].nombre}!`);
+  aEquipo(t, { t: 'resultado', res: 'tiempo', letra: q.letra, texto: '', correcta });
+  refresca();
 }
 function mostrarPista() {
   if (!game || !game.corriendo || game.pistaVisible) return;
-  const t = game.turno, q = preguntaDe(t);
+  const q = preguntaDe();
   if (!tienePista(q)) return;
   game.pistaVisible = true;
-  if (q.pista.imagen) aEquipo(t, { t: 'pistaImg', key: t + '-' + q.letra, img: q.pista.imagen });
+  // a los dos equipos: si hay rebote, la pista sigue a la vista
+  if (q.pista.imagen) for (const i of [0, 1]) aEquipo(i, { t: 'pistaImg', key: q.letra, img: q.pista.imagen });
   refresca();
 }
 function responder(eq, texto) {
   if (!game || game.fase !== 'juego' || game.turno !== eq || !game.corriendo) return false;
   texto = String(texto).trim().slice(0, 60);
   if (!texto) return false;
-  if (comprueba(eq, texto)) marcar('acierto', texto);
+  if (comprueba(texto)) marcar('acierto', texto);
   else { game.corriendo = false; game.juzgando = { texto }; refresca(); }
   return true;
 }
-function efecto(res, l, texto, correcta) {
-  sonido(res === 'acierto' ? 'ok' : res === 'fallo' ? 'bad' : 'pass');
+function efecto(res, l, texto, correcta, aviso) {
+  sonido(res === 'acierto' ? 'ok' : res === 'paso' ? 'pass' : 'bad');
   const el = document.createElement('div');
-  el.className = 'flash ' + res;
-  el.innerHTML = `<div class="flash-in"><div class="chip big ${res === 'paso' ? 'pasada' : res}">${l}</div>
-    <h2>${res === 'acierto' ? '¡Acierto!' : res === 'fallo' ? '¡Fallo!' : '¡Paso!'}</h2>
-    ${texto ? `<p>«${esc(texto)}»</p>` : ''}${res === 'fallo' ? `<p class="era">Era: <b>${esc(correcta)}</b></p>` : ''}</div>`;
+  el.className = 'flash ' + (res === 'tiempo' ? 'fallo' : res);
+  el.innerHTML = `<div class="flash-in"><div class="chip big ${res === 'paso' ? 'pasada' : res === 'tiempo' ? 'fallo' : res}">${l}</div>
+    <h2>${res === 'acierto' ? '¡Acierto!' : res === 'fallo' ? '¡Fallo!' : res === 'tiempo' ? '¡Tiempo!' : '¡Paso!'}</h2>
+    ${texto ? `<p>«${esc(texto)}»</p>` : ''}${correcta ? `<p class="era">Era: <b>${esc(correcta)}</b></p>` : ''}${aviso ? `<p class="era">${esc(aviso)}</p>` : ''}</div>`;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), res === 'fallo' ? 2600 : 1500);
+  setTimeout(() => el.remove(), correcta ? 2600 : 1500);
 }
 
 /* reloj */
@@ -755,8 +847,7 @@ setInterval(() => {
   const ya = Math.ceil(e.restante);
   if (e.restante <= 0) { tiempoAgotado(); return; }
   if (ya !== antes) {
-    const r = $('#reloj' + t);
-    if (r) { r.textContent = fmt(ya); r.classList.toggle('low', ya <= 10); }
+    $$(`[data-reloj="${t}"]`).forEach(r => { r.textContent = fmt(ya); r.classList.toggle('low', ya <= 10); });
     if (ya <= 10) sonido('tick');
     guardaPartida(); difunde();
   }
@@ -764,7 +855,7 @@ setInterval(() => {
 
 /* ---------- FINAL ---------- */
 function marcadores() {
-  const s = game.equipos.map(e => ({ a: cuenta(e, 'acierto'), f: cuenta(e, 'fallo') }));
+  const s = game.equipos.map((e, i) => ({ a: aciertosDe(game, i), f: e.fallos }));
   const w = s[0].a !== s[1].a ? (s[0].a > s[1].a ? 0 : 1) : s[0].f !== s[1].f ? (s[0].f < s[1].f ? 0 : 1) : -1;
   return { s, w };
 }
@@ -775,18 +866,13 @@ function finHTML() {
   return `<div class="lluvia">${lluvia}</div><div class="fin">
     <p class="kicker">Fin de la partida</p>
     <h1 class="titulo-xl">${w < 0 ? '¡Empate en la mesa!' : `¡${SUITS[w]} ${esc(cfg.equipos[w].nombre)} se lleva el bote!`}</h1>
-    <div class="fin-grid">${[0, 1].map(i => {
-      const e = game.equipos[i];
-      return `<div class="panel fin-eq t${i} ${w === i ? 'win' : ''}"><h2><span class="suit">${SUITS[i]}</span> ${esc(cfg.equipos[i].nombre)} ${w === i ? '🏆' : ''}</h2>
-        ${roscoHTML(e.letras, e.estados, -1, `<div class="big-score">${s[i].a}</div><div class="sub-score">aciertos · ${s[i].f} fallos</div>`)}</div>`;
-    }).join('')}</div>
+    <div class="fin-grid">${[0, 1].map(i => `<div class="panel fin-eq t${i} ${w === i ? 'win' : ''}"><h2><span class="suit">${SUITS[i]}</span> ${esc(cfg.equipos[i].nombre)} ${w === i ? '🏆' : ''}</h2>
+        <div class="big-score">${s[i].a}</div><div class="sub-score">${s[i].a === 1 ? 'acierto' : 'aciertos'} · ${s[i].f} ${s[i].f === 1 ? 'fallo' : 'fallos'} · quedaban ${fmt(game.equipos[i].restante)}</div></div>`).join('')}</div>
+    <div class="fin-rosco">${roscoHTML(game.letras, game.estados, -1, `<div class="big-score"><span style="color:var(--t0)">${s[0].a}</span> – <span style="color:var(--t1)">${s[1].a}</span></div>`)}</div>
     <div class="row"><button class="btn lg" data-act="revancha">🎲 Revancha</button><button class="btn ghost" data-act="ver-sol">📜 ${ui.verSol ? 'Ocultar' : 'Ver'} soluciones</button><button class="btn ghost" data-go="config">⚙️ Configurar</button></div>
-    ${ui.verSol ? `<div class="grid2 sol">${[0, 1].map(i => {
-      const e = game.equipos[i];
-      return `<div class="panel t${i}"><h3><span class="suit">${SUITS[i]}</span> ${esc(cfg.equipos[i].nombre)}</h3><table><tr><th></th><th>Pregunta</th><th>Respuesta</th><th>Dijeron</th></tr>
-        ${e.letras.map(l => { const q = preguntaDe(i, l), st = e.estados[l];
-          return `<tr><td><span class="st" style="--c:var(--${st === 'acierto' ? 'ok' : st === 'fallo' ? 'bad' : st === 'pasada' ? 'pass' : 'pend'})"></span> <b>${l}</b></td><td>${esc(q.pregunta)}</td><td class="gold">${esc(q.respuesta)}</td><td>${esc(e.respuestas[l] || '')}</td></tr>`; }).join('')}</table></div>`;
-    }).join('')}</div>` : ''}
+    ${ui.verSol ? `<div class="panel sol"><table><tr><th></th><th>Pregunta</th><th>Respuesta</th><th>Acertó</th><th>Dijeron</th></tr>
+        ${game.letras.map(l => { const q = preguntaDe(l), st = game.estados[l], g = st === 'eq0' ? 0 : st === 'eq1' ? 1 : -1;
+          return `<tr><td><b>${l}</b></td><td>${esc(q.pregunta)}</td><td class="gold">${esc(q.respuesta)}</td><td>${g < 0 ? '—' : `<span class="suit t${g}">${SUITS[g]}</span> ${esc(cfg.equipos[g].nombre)}`}</td><td>${(game.dichos[l] || []).map(d => `<span class="suit t${d.eq}">${SUITS[d.eq]}</span> ${esc(d.texto)}`).join('<br>')}</td></tr>`; }).join('')}</table></div>` : ''}
   </div>`;
 }
 
@@ -802,7 +888,11 @@ function creaPeer() {
   peer.on('open', () => { peerListo = true; errorPeer = ''; intentosId = 0; if (ui.vista === 'sala') pintaQRs(); });
   peer.on('connection', conn => {
     conn.on('data', m => alRecibir(conn, m));
-    conn.on('close', () => { if (jugadores.delete(conn.peer)) pintaJugadores(); });
+    conn.on('close', () => {
+      // Tras una reconexión puede cerrarse tarde la conexión vieja: no debe borrar la nueva
+      const j = jugadores.get(conn.peer);
+      if (j && j.conn === conn) { jugadores.delete(conn.peer); pintaJugadores(); }
+    });
     conn.on('error', () => {});
   });
   peer.on('disconnected', () => { setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
@@ -825,10 +915,10 @@ function estadoPara(j) {
   if (!game) return o;
   const e = game.equipos[eq];
   Object.assign(o, { miTurno: game.fase === 'juego' && game.turno === eq, corriendo: game.corriendo, juzgando: !!game.juzgando,
-    restante: Math.ceil(e.restante), letras: e.letras, estados: e.estados, pos: e.terminado ? -1 : e.pos, terminado: e.terminado,
-    aciertos: cuenta(e, 'acierto'), fallos: cuenta(e, 'fallo'), sug: game.sug[eq] });
+    restante: Math.ceil(e.restante), letras: game.letras, estados: game.estados, pos: game.pos, terminado: e.terminado,
+    rebote: game.intentos.length > 0, puedeRebotar: puedeRebotar(), aciertos: aciertosDe(game, eq), fallos: e.fallos, sug: game.sug[eq] });
   if (o.miTurno && !e.terminado) {
-    const q = preguntaDe(eq);
+    const q = preguntaDe();
     o.letra = q.letra;
     if (game.corriendo || game.juzgando)
       o.pregunta = { letra: q.letra, tipo: q.tipo, texto: q.pregunta, tienePista: !!tienePista(q), pistaVisible: game.pistaVisible, pistaTexto: game.pistaVisible ? q.pista.texto : '', hayImg: !!q.pista.imagen };
@@ -841,7 +931,7 @@ function difunde() { for (const j of jugadores.values()) enviar(j, estadoPara(j)
 function aEquipo(eq, m) { for (const j of jugadores.values()) if (j.equipo === eq) enviar(j, m); }
 function alRecibir(conn, m) {
   if (!m || typeof m !== 'object') return;
-  const j = jugadores.get(conn.peer);
+  const previo = jugadores.get(conn.peer), j = previo && previo.conn === conn ? previo : null;
   const txt = v => String(v || '').trim().slice(0, 60);
   switch (m.t) {
     case 'info': {
@@ -851,12 +941,24 @@ function alRecibir(conn, m) {
     }
     case 'hola': {
       const eq = m.equipo === 1 ? 1 : 0, nombre = txt(m.nombre).slice(0, 24) || 'Jugador';
-      for (const [id, o] of jugadores) if (id !== conn.peer && o.equipo === eq && o.nombre === nombre) { jugadores.delete(id); try { o.conn.close(); } catch (e) {} }
-      const nuevo = !j;
-      const jj = { conn, equipo: eq, nombre };
+      const clave = n => norm(n) || n, disp = txt(m.disp);
+      for (const [id, o] of jugadores) {
+        if (id === conn.peer || o.equipo !== eq || clave(o.nombre) !== clave(nombre)) continue;
+        if (o.disp !== disp && o.conn.open) { // otra persona con el mismo nombre
+          const E = cfg.equipos[eq];
+          try { conn.send({ t: 'nombreUsado', nombre: E.nombre, integrantes: E.integrantes, lider: E.lider }); } catch (e) {}
+          return;
+        }
+        // el mismo móvil ha vuelto a entrar (recarga u otra pestaña): se queda la última
+        jugadores.delete(id); enviar(o, { t: 'sustituido' });
+        setTimeout(() => { try { o.conn.close(); } catch (e) {} }, 500);
+      }
+      const nuevo = !previo;
+      if (previo && !j) { try { previo.conn.close(); } catch (e) {} }
+      const jj = { conn, equipo: eq, nombre, disp };
       jugadores.set(conn.peer, jj);
       enviar(jj, estadoPara(jj));
-      if (game && game.pistaVisible && game.turno === eq) { const q = preguntaDe(eq); if (q.pista.imagen) enviar(jj, { t: 'pistaImg', key: eq + '-' + q.letra, img: q.pista.imagen }); }
+      if (game && game.pistaVisible) { const q = preguntaDe(); if (q.pista.imagen) enviar(jj, { t: 'pistaImg', key: q.letra, img: q.pista.imagen }); }
       if (nuevo) toast(`${SUITS[eq]} ${nombre} se ha sentado a la mesa`);
       pintaJugadores();
       break;
@@ -865,9 +967,10 @@ function alRecibir(conn, m) {
       if (!j || !game || game.fase !== 'juego' || game.turno !== j.equipo || !game.corriendo) return;
       const texto = txt(m.texto); if (!texto) return;
       const L = game.sug[j.equipo];
-      L.push({ id: Date.now() + '' + Math.random(), autor: j.nombre, texto });
+      const s = { id: Date.now() + '' + Math.random(), autor: j.nombre, texto };
+      L.push(s);
       if (L.length > 40) L.shift();
-      refresca();
+      pintaSugerencia(s); guardaPartida(); difunde();
       break;
     }
     case 'enviar': {
@@ -884,8 +987,7 @@ function alRecibir(conn, m) {
 /* ---------- EVENTOS ---------- */
 function accion(act, d) {
   const eq = d.eq !== undefined ? +d.eq : null;
-  const R = eq !== null ? cfg.roscos[eq] : null;
-  const q = R ? R[ui.sel[eq]] : null;
+  const q = cfg.rosco[ui.sel];
   switch (act) {
     case 'tab': ui.tab = d.tab; render(); break;
     case 'lider': { const m = cfg.equipos[eq].integrantes[+d.j]; cfg.equipos[eq].lider = cfg.equipos[eq].lider === m ? '' : m; guardaCfg(); render(); difunde(); break; }
@@ -894,18 +996,15 @@ function accion(act, d) {
     case 't-mas': cfg.tiempo = Math.min(900, Math.max(30, cfg.tiempo + +d.d)); guardaCfg(); render(); break;
     case 't-set': cfg.tiempo = +d.v; guardaCfg(); render(); break;
     case 'empieza': cfg.empieza = d.v; guardaCfg(); render(); break;
-    case 'letra': ui.sel[eq] = +d.i; render(); break;
-    case 'mover': ui.sel[eq] = (ui.sel[eq] + +d.d + 27) % 27; render(); { const t = $('textarea[data-k="q-pregunta"]'); if (t) t.focus(); } break;
+    case 'letra': ui.sel = +d.i; render(); break;
+    case 'mover': ui.sel = (ui.sel + +d.d + 27) % 27; render(); { const t = $('textarea[data-k="q-pregunta"]'); if (t) t.focus(); } break;
     case 'activa': q.activa = !q.activa; guardaCfg(); render(); break;
     case 'tipo': q.tipo = d.v; guardaCfg(); render(); break;
     case 'pista-on': q.pista.tiene = !q.pista.tiene; guardaCfg(); render(); break;
-    case 'img-subir': { const f = $('#file-img'); f.dataset.eq = eq; f.value = ''; f.click(); break; }
+    case 'img-subir': { const f = $('#file-img'); f.value = ''; f.click(); break; }
     case 'img-quitar': q.pista.imagen = ''; guardaCfg(); render(); break;
-    case 'copiar':
-      if (confirm(`¿Copiar todas las preguntas del rosco de ${cfg.equipos[1 - eq].nombre} a este? Se reemplazarán las actuales.`)) { cfg.roscos[eq] = JSON.parse(JSON.stringify(cfg.roscos[1 - eq])); guardaCfg(); render(); }
-      break;
     case 'vaciar':
-      if (confirm('¿Vaciar todas las preguntas de este rosco?')) { cfg.roscos[eq] = LETRAS.map(letraVacia); guardaCfg(); render(); }
+      if (confirm('¿Vaciar todas las preguntas del rosco?')) { cfg.rosco = LETRAS.map(letraVacia); guardaCfg(); render(); }
       break;
     case 'exportar': {
       const blob = new Blob([JSON.stringify(cfg, null, 1)], { type: 'application/json' });
@@ -913,15 +1012,13 @@ function accion(act, d) {
       setTimeout(() => URL.revokeObjectURL(a.href), 2000); break;
     }
     case 'importar': { const f = $('#file-json'); f.value = ''; f.click(); break; }
-    case 'ejemplo': if (confirm('¿Cargar las preguntas de ejemplo en los dos roscos? Se reemplazarán las actuales.')) { cargaEjemplo(); guardaCfg(); render(); toast('🃏 Preguntas de ejemplo cargadas'); } break;
+    case 'ejemplo': if (confirm('¿Cargar las preguntas de ejemplo en el rosco? Se reemplazarán las actuales.')) { cargaEjemplo(+d.n); guardaCfg(); render(); toast('🃏 Preguntas de ejemplo cargadas'); } break;
     case 'borrar-todo': if (confirm('¿Borrar TODA la configuración (equipos y preguntas)?')) { cfg = configDefault(); guardaCfg(); render(); } break;
-    case 'empezar': {
-      const n = [0, 1].map(i => cfg.roscos[i].filter(lista).length);
-      if (n.some(x => !x)) { toast('⚠ Cada rosco necesita al menos una letra con pregunta y respuesta', 'bad'); return; }
+    case 'empezar': case 'revancha': {
+      if (!cfg.rosco.some(lista)) { toast('⚠ El rosco necesita al menos una letra con pregunta y respuesta', 'bad'); return; }
       nuevaPartida(); ir('juego'); difunde(); break;
     }
     case 'nueva': if (confirm('¿Terminar la partida actual y empezar otra desde cero?')) { game = null; guardaPartida(); render(); difunde(); } break;
-    case 'revancha': nuevaPartida(); ir('juego'); difunde(); break;
     case 'ver-sol': ui.verSol = !ui.verSol; render(); break;
     case 'iniciar': iniciar(); break;
     case 'pausa': pausar(); break;
@@ -929,6 +1026,7 @@ function accion(act, d) {
     case 'fallo': if (game && game.corriendo) marcar('fallo'); break;
     case 'paso': if (game && game.corriendo) marcar('paso'); break;
     case 'pista': mostrarPista(); break;
+    case 'j-ver': if (game && game.juzgando) { game.juzgando.ver = true; render(); } break;
     case 'j-fallo': if (game && game.juzgando) marcar('fallo', game.juzgando.texto); break;
     case 'j-buena': if (game && game.juzgando) marcar('acierto', game.juzgando.texto); break;
   }
@@ -954,31 +1052,31 @@ document.addEventListener('submit', ev => {
 document.addEventListener('input', ev => {
   const el = ev.target, k = el.dataset.k; if (!k) return;
   const eq = el.dataset.eq !== undefined ? +el.dataset.eq : null;
-  const q = eq !== null ? cfg.roscos[eq][ui.sel[eq]] : null;
+  const q = k.startsWith('q-') ? cfg.rosco[ui.sel] : null;
   if (k === 'eq-nombre') { cfg.equipos[eq].nombre = el.value.slice(0, 24) || (eq ? 'Picas' : 'Corazones'); }
   else if (k === 'q-pregunta') q.pregunta = el.value;
   else if (k === 'q-respuesta') q.respuesta = el.value;
   else if (k === 'q-pista-texto') q.pista.texto = el.value;
   else if (k === 'q-pista-url') {
     q.pista.imagen = el.value.trim();
-    const p = $('#imgprev' + eq); if (p) p.innerHTML = q.pista.imagen ? `<img src="${esc(q.pista.imagen)}" alt="pista"><button class="btn bad sm" data-act="img-quitar" data-eq="${eq}">Quitar foto</button>` : '';
+    const p = $('#imgprev'); if (p) p.innerHTML = q.pista.imagen ? `<img src="${esc(q.pista.imagen)}" alt="pista"><button class="btn bad sm" data-act="img-quitar">Quitar foto</button>` : '';
   }
   else if (k === 'urlpub') { const v = el.value.trim(); cfg.urlPublica = v === location.href.split(/[?#]/)[0] ? '' : v; pintaQRs(); }
   if (q) {
-    const c = $(`#lc${eq}-${ui.sel[eq]}`); if (c) c.className = `lchip ${lchipCls(q)} sel`;
-    const w = $('#warn' + eq); if (w) w.textContent = avisoLetra(q);
+    const c = $(`#lc${ui.sel}`); if (c) c.className = `lchip ${lchipCls(q)} sel`;
+    const w = $('#warn'); if (w) w.textContent = avisoLetra(q);
   }
   guardaCfg();
 });
 $('#file-img').addEventListener('change', async ev => {
-  const file = ev.target.files[0], eq = +ev.target.dataset.eq; if (!file) return;
-  try { const url = await reduceImagen(file); cfg.roscos[eq][ui.sel[eq]].pista.imagen = url; guardaCfg(); render(); }
+  const file = ev.target.files[0]; if (!file) return;
+  try { const url = await reduceImagen(file); cfg.rosco[ui.sel].pista.imagen = url; guardaCfg(); render(); }
   catch (e) { toast('No se pudo leer la imagen', 'bad'); }
 });
 $('#file-json').addEventListener('change', ev => {
   const file = ev.target.files[0]; if (!file) return;
   const fr = new FileReader();
-  fr.onload = () => { try { cfg = arreglaCfg(JSON.parse(fr.result)); guardaCfg(); render(); toast('✅ Configuración cargada'); } catch (e) { toast('Ese archivo no es una configuración válida', 'bad'); } };
+  fr.onload = () => { try { const c = JSON.parse(fr.result); if (!esConfig(c)) throw 0; cfg = arreglaCfg(c); guardaCfg(); render(); toast('✅ Configuración cargada'); } catch (e) { toast('Ese archivo no es una configuración válida', 'bad'); } };
   fr.readAsText(file);
 });
 function reduceImagen(file) {
@@ -1000,6 +1098,7 @@ function reduceImagen(file) {
 document.addEventListener('keydown', ev => {
   if (ui.vista !== 'juego' || !game || game.fase !== 'juego') return;
   if (ev.target.matches('input,textarea,select')) return;
+  if (ev.repeat) { if (ev.code === 'Space') ev.preventDefault(); return; } // tecla mantenida
   const k = ev.key.toLowerCase();
   if (game.juzgando) { if (k === '1') accion('j-buena', {}); else if (k === '2') accion('j-fallo', {}); return; }
   if (ev.code === 'Space') { ev.preventDefault(); game.corriendo ? pausar() : iniciar(); }
@@ -1010,7 +1109,7 @@ document.addEventListener('keydown', ev => {
 });
 
 /* ---------- Preguntas de ejemplo ---------- */
-function cargaEjemplo() {
+function cargaEjemplo(n) {
   const dado = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="18" fill="#fff" stroke="#222" stroke-width="4"/><g fill="#c0283a"><circle cx="28" cy="28" r="9"/><circle cx="72" cy="28" r="9"/><circle cx="50" cy="50" r="9"/><circle cx="28" cy="72" r="9"/><circle cx="72" cy="72" r="9"/></g></svg>');
   const A = [
     ['A','e','Cantidad de dinero o fichas que se arriesga en un juego','Apuesta'],
@@ -1070,12 +1169,11 @@ function cargaEjemplo() {
     ['Y','e','Embarcación de lujo amarrada en el puerto de Mónaco','Yate'],
     ['Z','e','Piedra preciosa de color azul','Zafiro']
   ];
-  [A, B].forEach((set, i) => {
-    cfg.roscos[i] = LETRAS.map(l => {
-      const r = set.find(x => x[0] === l), q = letraVacia(l);
-      if (r) { q.tipo = r[1] === 'c' ? 'contiene' : 'empieza'; q.pregunta = r[2]; q.respuesta = r[3]; if (r[4] || r[5]) q.pista = { tiene: true, texto: r[4] || '', imagen: r[5] || '' }; }
-      return q;
-    });
+  const set = n ? B : A;
+  cfg.rosco = LETRAS.map(l => {
+    const r = set.find(x => x[0] === l), q = letraVacia(l);
+    if (r) { q.tipo = r[1] === 'c' ? 'contiene' : 'empieza'; q.pregunta = r[2]; q.respuesta = r[3]; if (r[4] || r[5]) q.pista = { tiene: true, texto: r[4] || '', imagen: r[5] || '' }; }
+    return q;
   });
 }
 
@@ -1091,6 +1189,10 @@ function initJugador(sala, eqParam) {
   const eq = eqParam === '1' ? 1 : 0;
   const KEY = 'rr_jug_' + sala + '_' + eq;
   let yo = null; try { yo = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  // Identifica este móvil, para distinguir una reconexión de otra persona con el mismo nombre
+  let disp = ''; try { disp = localStorage.getItem('rr_disp') || ''; } catch (e) {}
+  if (!disp) { disp = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem('rr_disp', disp); } catch (e) {} }
+  let parado = false;
   let peer = null, conn = null, est = null, conectado = false, reintento = null, ultSugs = '', ultRosco = '';
   const imgs = {};
   document.body.classList.add('phone');
@@ -1138,7 +1240,7 @@ function initJugador(sala, eqParam) {
       }
     });
   }
-  function programa(fn, ms) { clearTimeout(reintento); reintento = setTimeout(fn, ms); }
+  function programa(fn, ms) { clearTimeout(reintento); if (parado) return; reintento = setTimeout(fn, ms); }
   function abre() {
     if (!peer || peer.destroyed) return conecta();
     if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} return programa(abre, 2000); }
@@ -1146,16 +1248,28 @@ function initJugador(sala, eqParam) {
     conn = c;
     c.on('open', () => {
       conectado = true; punto();
-      if (yo && yo.nombre) c.send({ t: 'hola', equipo: eq, nombre: yo.nombre });
+      if (yo && yo.nombre) c.send({ t: 'hola', equipo: eq, nombre: yo.nombre, disp });
       else c.send({ t: 'info', equipo: eq });
     });
     c.on('data', recibe);
-    c.on('close', () => { if (conn !== c) return; conectado = false; punto(); msg('Se perdió la conexión. Reconectando…'); programa(abre, 2000); });
+    c.on('close', () => { if (conn !== c || parado) return; conectado = false; punto(); msg('Se perdió la conexión. Reconectando…'); programa(abre, 2000); });
     c.on('error', () => {});
   }
   function recibe(m) {
-    if (!m || typeof m !== 'object') return;
-    if (m.t === 'info' || (m.t === 'estado' && !(yo && yo.nombre))) return pideNombre(m);
+    if (!m || typeof m !== 'object' || parado) return;
+    if (m.t === 'sustituido') {
+      parado = true; conectado = false; punto(); clearTimeout(reintento);
+      msg('Has abierto el juego en otra pestaña y esta se ha desconectado.');
+      $('#ph-msg-t').insertAdjacentHTML('afterend', '<button class="btn" onclick="location.reload()">Jugar desde aquí</button>');
+      return;
+    }
+    if (m.t === 'nombreUsado') {
+      const n = yo ? yo.nombre : ''; yo = null; est = null; try { localStorage.removeItem(KEY); } catch (e) {}
+      pideNombre(m); toast(`Ya hay alguien con el nombre ${n}. Elige otro.`, 'bad');
+      return;
+    }
+    if (m.t === 'info') return pideNombre(m);
+    if (!yo) return;
     if (m.t === 'estado') { est = m; pinta(); }
     else if (m.t === 'pistaImg') { imgs[m.key] = m.img; pinta(); }
     else if (m.t === 'resultado') destello(m);
@@ -1168,9 +1282,9 @@ function initJugador(sala, eqParam) {
   }
   function entra(nombre) {
     nombre = String(nombre || '').trim().slice(0, 24); if (!nombre) return;
-    yo = { nombre }; localStorage.setItem(KEY, JSON.stringify(yo));
+    yo = { nombre }; try { localStorage.setItem(KEY, JSON.stringify(yo)); } catch (e) {}
     msg('Entrando…');
-    manda({ t: 'hola', equipo: eq, nombre });
+    manda({ t: 'hola', equipo: eq, nombre, disp });
   }
   $('#ph-names').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) entra(b.dataset.n); });
   $('#ph-join-f').addEventListener('submit', ev => { ev.preventDefault(); entra($('#ph-name').value); });
@@ -1193,8 +1307,8 @@ function initJugador(sala, eqParam) {
     }
     if (!s.miTurno || s.terminado) {
       $('#ph-wait-t').innerHTML = s.terminado
-        ? `<h2>¡Rosco terminado!</h2><p class="hint">Esperad al resultado final…</p>`
-        : `<h2>Juega ${esc(s.rival)}</h2><p class="hint">Preparaos: en cuanto fallen o pasen, ¡os toca!</p>`;
+        ? `<h2>⏰ ¡Sin tiempo!</h2><p class="hint">${esc(s.rival)} sigue jugando. Esperad al resultado final…</p>`
+        : `<h2>Juega ${esc(s.rival)}</h2><p class="hint">${s.puedeRebotar ? `Atentos a la pantalla: si fallan o pasan, os toca la <b class="gold">misma letra</b>.` : 'Es su rebote. Después os toca la siguiente letra.'}</p>`;
       const k = JSON.stringify([s.estados, s.pos, s.restante]);
       if (k !== ultRosco) { ultRosco = k; $('#ph-rosco').innerHTML = roscoHTML(s.letras, s.estados, s.pos, `<div class="reloj">${fmt(s.restante)}</div><div class="marcador"><span class="okc">✓ ${s.aciertos}</span><span class="badc">✗ ${s.fallos}</span></div>`); }
       return muestra('ph-wait');
@@ -1208,10 +1322,10 @@ function initJugador(sala, eqParam) {
     if (p) {
       $('#ph-tipo').textContent = p.tipo === 'contiene' ? 'Contiene la ' + p.letra : 'Empieza por ' + p.letra;
       $('#ph-preg').textContent = s.juzgando ? '⚖️ El crupier está revisando vuestra respuesta…' : p.texto;
-      const img = imgs[s.equipo + '-' + p.letra];
+      const img = imgs[p.letra];
       $('#ph-pista').innerHTML = p.pistaVisible ? `<div class="pista">💡 ${esc(p.pistaTexto)}${p.hayImg && img ? `<img src="${esc(img)}" alt="pista">` : ''}</div>` : '';
     } else {
-      $('#ph-tipo').textContent = '¡Os toca!';
+      $('#ph-tipo').textContent = s.rebote ? '↩ ¡Rebote! Os toca' : '¡Os toca!';
       $('#ph-preg').textContent = '⏸ Esperando a que el crupier ponga en marcha el reloj…';
       $('#ph-pista').innerHTML = '';
     }
@@ -1258,7 +1372,7 @@ function initJugador(sala, eqParam) {
     document.body.appendChild(el);
     try { navigator.vibrate && navigator.vibrate(m.res === 'acierto' ? 80 : [120, 60, 120]); } catch (e) {}
     $('#ph-final').value = ''; $('#ph-sug').value = '';
-    setTimeout(() => el.remove(), m.res === 'fallo' ? 2400 : 1400);
+    setTimeout(() => el.remove(), m.correcta ? 2400 : 1400);
     el.addEventListener('click', () => el.remove());
   }
 
